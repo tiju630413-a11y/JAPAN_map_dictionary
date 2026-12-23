@@ -1,0 +1,42 @@
+name: fetch-world
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/fetch_world.sh
+      - tools/flags.py
+      - tools/flags.tsv
+      - .github/workflows/fetch-world.yml
+permissions:
+  contents: write
+concurrency:
+  group: fetch-world
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 外務省・法令の資料を取る
+        run: bash tools/fetch_world.sh
+      - name: 国旗（Wikimedia Commons）を取る
+        run: |
+          if [ -f tools/flags.tsv ]; then python3 tools/flags.py tools/flags.tsv outw; fi
+      - name: sources-world ブランチに保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin sources-world >/dev/null; then
+            git fetch origin sources-world
+            git worktree add wt origin/sources-world
+            git -C wt checkout -B sources-world
+          else
+            git worktree add --detach wt
+            git -C wt checkout --orphan sources-world
+          fi
+          find wt -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r outw/. wt/
+          git -C wt add -A
+          git -C wt commit -m "国・国旗の資料 $(date -u +%FT%TZ)" || echo "変更なし"
+          git -C wt push origin sources-world
