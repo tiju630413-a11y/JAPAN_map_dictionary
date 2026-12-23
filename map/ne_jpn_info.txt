@@ -1,0 +1,184 @@
+[info] 
+===========================================
+Layer:    ne_10m_admin_0_countries_jpn
+-------------------------------------------
+Type:     polygon
+Records:  250
+Bounds:   -179.99999999999991,-89.99999999999994,180,83.63410065300008
+CRS:      +proj=longlat +datum=WGS84
+Source:   outw/raw/ne/ne_10m_admin_0_countries_jpn.shp
+
+Attribute data
+------------+------------------------------
+ Field      | First value
+------------+------------------------------
+ ABBREV     | 'Indo.'
+ ABBREV_LEN |          5
+ ADM0_A3    | 'IDN'
+ ADM0_A3_AR | 'IDN'
+ ADM0_A3_BD | 'IDN'
+ ADM0_A3_BR | 'IDN'
+ ADM0_A3_CN | 'IDN'
+ ADM0_A3_DE | 'IDN'
+ ADM0_A3_EG | 'IDN'
+ ADM0_A3_ES | 'IDN'
+ ADM0_A3_FR | 'IDN'
+ ADM0_A3_GB | 'IDN'
+ ADM0_A3_GR | 'IDN'
+ ADM0_A3_ID | 'IDN'
+ ADM0_A3_IL | 'IDN'
+ ADM0_A3_IN | 'IDN'
+ ADM0_A3_IT | 'IDN'
+ ADM0_A3_JP | 'IDN'
+ ADM0_A3_KO | 'IDN'
+ ADM0_A3_MA | 'IDN'
+ ADM0_A3_NL | 'IDN'
+ ADM0_A3_NP | 'IDN'
+ ADM0_A3_PK | 'IDN'
+ ADM0_A3_PL | 'IDN'
+ ADM0_A3_PS | 'IDN'
+ ADM0_A3_PT | 'IDN'
+ ADM0_A3_RU | 'IDN'
+ ADM0_A3_SA | 'IDN'
+ ADM0_A3_SE | 'IDN'
+ ADM0_A3_TR | 'IDN'
+ ADM0_A3_TW | 'IDN'
+ ADM0_A3_UA | 'IDN'
+ ADM0_A3_UN |        -99
+ ADM0_A3_US | 'IDN'
+ ADM0_A3_VN | 'IDN'
+ ADM0_A3_WB |        -99
+ ADM0_DIF   |          0
+ ADM0_DIFF  | ''
+ ADM0_ISO   | 'IDN'
+ ADM0_TLC   | 'IDN'
+ ADMIN      | 'Indonesia'
+ BRK_A3     | 'IDN'
+ BRK_DIFF   |          0
+ BRK_GROUP  | ''
+ BRK_NAME   | 'Indonesia'
+ CONTINENT  | 'Asia'
+ ECONOMY    | '4. Emerging region: MIKT'
+ FCLASS_AR  | ''
+ FCLASS_BD  | ''
+ FCLASS_BR  | ''
+ FCLASS_CN  | ''
+ FCLASS_DE  | ''
+ FCLASS_EG  | ''
+ FCLASS_ES  | ''
+ FCLASS_FR  | ''
+ FCLASS_GB  | ''
+ FCLASS_GR  | ''
+ FCLASS_ID  | ''
+ FCLASS_IL  | ''
+ FCLASS_IN  | ''
+ FCLASS_ISO | 'Admin-0 country'
+ FCLASS_IT  | ''
+ FCLASS_JP  | ''
+ FCLASS_KO  | ''
+ FCLASS_MA  | ''
+ FCLASS_NL  | ''
+ FCLASS_NP  | ''
+ FCLASS_PK  | ''
+ FCLASS_PL  | ''
+ FCLASS_PS  | ''
+ FCLASS_PT  | ''
+ FCLASS_RU  | ''
+ FCLASS_SA  | ''
+ FCLASS_SE  | ''
+ FCLASS_TLC | 'Admin-0 country'
+ FCLASS_TR  | ''
+ FCLASS_TW  | ''
+ FCLASS_UA  | ''
+ FCLASS_US  | ''
+ FCLASS_VN  | ''
+ featurecla | 'Admin-0 country'
+ FIPS_10    | 'ID'
+ FORMAL_EN  | 'Republic of Indonesia'
+ FORMAL_FR  | ''
+ GDP_MD     |    1119190
+ GDP_YEAR   |       2019
+ GEOU_DIF   |          0
+ GEOUNIT    | 'Indonesia'
+ GU_A3      | 'IDN'
+ HOMEPART   |          1
+ INCOME_GRP | '4. Lower middle income'
+ ISO_A2     | 'ID'
+ ISO_A2_EH  | 'ID'
+ ISO_A3     | 'IDN'
+ ISO_A3_EH  | 'IDN'
+ ISO_N3     | '360'
+ ISO_N3_EH  | '360'
+ LABEL_X    |        101.892949
+ LABEL_Y    |         -0.954404
+ LABELRANK  |          2
+ LEVEL      |          2
+ LONG_LEN   |          9
+ MAPCOLOR13 |         11
+ MAPCOLOR7  |          6
+ MAPCOLOR8  |          6
+ MAPCOLOR9  |          6
+ MAX_LABEL  |          6.7
+ MIN_LABEL  |          1.7
+ MIN_ZOOM   |          0
+ NAME       | 'Indonesia'
+ NAME_ALT   | ''
+ NAME_AR    | 'إندونيسيا'
+ NAME_BN    | 'ইন্দোনেশিয়া'
+ NAME_CIAWF | 'Indonesia'
+ NAME_DE    | 'Indonesien'
+ NAME_EL    | 'Ινδονησία'
+ NAME_EN    | 'Indonesia'
+ NAME_ES    | 'Indonesia'
+ NAME_FA    | 'اندونزی'
+ NAME_FR    | 'Indonésie'
+ NAME_HE    | 'אינדונזיה'
+ NAME_HI    | 'इंडोनेशिया'
+ NAME_HU    | 'Indonézia'
+ NAME_ID    | 'Indonesia'
+ NAME_IT    | 'Indonesia'
+ NAME_JA    | 'インドネシア'
+ NAME_KO    | '인도네시아'
+ NAME_LEN   |          9
+ NAME_LONG  | 'Indonesia'
+ NAME_NL    | 'Indonesië'
+ NAME_PL    | 'Indonezja'
+ NAME_PT    | 'Indonésia'
+ NAME_RU    | 'Индонезия'
+ NAME_SORT  | 'Indonesia'
+ NAME_SV    | 'Indonesien'
+ NAME_TR    | 'Endonezya'
+ NAME_UK    | 'Індонезія'
+ NAME_UR    | 'انڈونیشیا'
+ NAME_VI    | 'Indonesia'
+ NAME_ZH    | '印度尼西亚'
+ NAME_ZHT   | '印度尼西亞'
+ NE_ID      | 1159320845
+ NOTE_ADM0  | ''
+ NOTE_BRK   | ''
+ POP_EST    |  270625568
+ POP_RANK   |         17
+ POP_YEAR   |       2019
+ POSTAL     | 'INDO'
+ REGION_UN  | 'Asia'
+ REGION_WB  | 'East Asia & Pacific'
+ scalerank  |          0
+ SOV_A3     | 'IDN'
+ SOVEREIGNT | 'Indonesia'
+ SU_A3      | 'IDN'
+ SU_DIF     |          0
+ SUBREGION  | 'South-Eastern Asia'
+ SUBUNIT    | 'Indonesia'
+ TINY       |        -99
+ TLC        | '1'
+ TLC_DIFF   | ''
+ TYPE       | 'Sovereign country'
+ UN_A3      | '360'
+ WB_A2      | 'ID'
+ WB_A3      | 'IDN'
+ WIKIDATAID | 'Q252'
+ WOE_ID     |   23424846
+ WOE_ID_EH  |   23424846
+ WOE_NOTE   | 'Exact WOE match as country'
+------------+------------------------------
+

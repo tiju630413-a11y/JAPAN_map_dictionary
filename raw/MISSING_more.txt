@@ -1,0 +1,2 @@
+MISS https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040426387&fileKind=0
+MISS https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/10m_cultural/ne_10m_admin_0_countries_jpn.cpg
