@@ -194,6 +194,84 @@ def prov_rows():
         out.append(f'<li>{html.escape(fn)}：{a(r["url"])}（取得 {r["fetched_utc"][:10]}、{int(r["bytes"]):,} バイト、sha256 {r["sha256"][:16]}…{("、サーバーの更新日時 " + html.escape(r["last_modified"])) if r["last_modified"] else ""}）</li>')
     return ''.join(out)
 
+# ---------- ② 国・国旗（build_world.py が作った world.json） ----------
+WJ = json.load(open(os.environ.get('WORLD_JSON', 'world.json')))
+WC, WRG = WJ['C'], WJ['R']
+WRN = {r['k']: r for r in WRG}
+AREA_IDX = 'https://www.mofa.go.jp/mofaj/area/index.html'
+KIDS_BASIC = 'https://www.mofa.go.jp/mofaj/kids/ichiran/basic.html'
+KIDS_KOKKI = 'https://www.mofa.go.jp/mofaj/kids/kokki/list.html'
+KIDS_SCHOOL_CN = 'https://www.mofa.go.jp/mofaj/kids/kuni/guangzhou_ch_2016.html'
+MOFA_TERMS = 'https://www.mofa.go.jp/mofaj/annai/legalmatters/index.html'
+JOYO_URL = 'https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/index.html'
+TOUBEN_URL = 'https://www.shugiin.go.jp/internet/itdb_shitsumon.nsf/html/shitsumon/b171570.htm'
+LAW_URL = 'https://laws.e-gov.go.jp/law/411AC0000000127'
+EGOV_TERMS = 'https://laws.e-gov.go.jp/terms/'
+COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
+REGION_URL = {k: f'https://www.mofa.go.jp/mofaj/area/{k}.html' for k in WRN}
+WNOTE = {  # キッズ外務省「世界の国々」の注の要旨（作成者がまとめたもの）
+    'afghanistan': '国名・国旗は外務省のページの表示による。キッズ外務省の注：2021年8月にタリバーンがカブールを制圧し、9月に「暫定政権」の樹立を発表した。日本はこれをアフガニスタンを正統に代表する政府として扱っていない（要旨）。基礎データのページの日付は令和3年5月14日',
+    'yemen': 'キッズ外務省の注：2015年以降、反政府勢力のホーシー派がサヌアを制圧し、イエメン政府はアデンを暫定首都に指定した（要旨）',
+    'israel': 'キッズ外務省の注：日本を含む国際社会の大多数は、エルサレムを首都として認めていない（要旨）。このため、子ども向けの行には首都を出していない',
+    'singapore': '基礎データ・キッズ外務省の表とも首都の欄がないため、子ども向けの行には首都を出していない',
+    'vatican': '基礎データ・キッズ外務省の表とも首都の欄がないため、子ども向けの行には首都を出していない',
+    'monaco': '基礎データに首都の項目がないため、子ども向けの行には首都を出していない',
+    'nz': '子ども向けの行は「市」をつけない（キッズ外務省の表の書き方）', 'portugal': '子ども向けの行は「市」をつけない（キッズ外務省の表の書き方）',
+    'albania': '子ども向けの行は、キッズ外務省の表の書き方（ティラナ）',
+    'honduras': '国旗は外務省「世界の国旗」の画像と同じ色合い（ターコイズの青）の Commons の画像を使った',
+    'bolivia': '国旗は外務省「世界の国旗」の画像と同じ、国章の入った旗', 'costarica': '国旗は外務省「世界の国旗」の画像と同じ、国章の入った旗',
+    'venezuela': '国旗は外務省「世界の国旗」の画像と同じ、国章の入った旗',
+}
+RS = {'kids': 'キッズ外務省', 'joyo': '常用漢字表', 'touben': '内閣の答弁書（衆議院 質問第570号、平成21年6月30日）：「にっぽん」「にほん」はいずれも広く通用', 'soumu': '総務省「全国地方公共団体コード」（東京都＝とうきょうと）'}
+NAME_SRC = {'usa': 'kids', 'china': 'kids', 'korea': 'kids', 'uk': 'kids', 'macedonia': 'joyo', 'easttimor': 'joyo', 's_africa': 'joyo', 's_sudan': 'joyo', 'c_dominica': 'joyo',
+            'dominican_r': 'kids', 'congokyo': 'kids', 'congomin': 'kids', 'eq_guinea': 'kids', 'car': 'kids', 'uae': 'kids', 'svg': 'kids', 'cook': 'kids', 'solomon': 'kids', 'japan': 'touben'}
+CAP_SRC = {'guatemala': 'joyo', 'bahrain': 'joyo', 'china': 'kids', 'japan': 'soumu'}
+ruby_pairs = lambda m: re.findall(r'\{([^|}]+)\|([^}]+)\}', m)
+for c in WC:
+    parts = []
+    if ruby_pairs(c['n']):
+        parts.append('国名の ' + '・'.join(f'{a}（{b}）' for a, b in ruby_pairs(c['n'])) + '：' + RS[NAME_SRC[c['s']]])
+    if ruby_pairs(c['cap']):
+        parts.append('首都の ' + '・'.join(f'{a}（{b}）' for a, b in ruby_pairs(c['cap'])) + '：' + RS[CAP_SRC[c['s']]] + ('（「世界の学校」広州編）' if c['s'] == 'china' else ''))
+    c['rs'] = '。'.join(parts) if parts else '漢字なし'
+    c['nt'] = WNOTE.get(c['s'], '')
+    if c['f'].get('law'):
+        c['f']['law'] = WJ['law']['num']
+    else:
+        ar = c['f']['a']
+        ar = re.sub(r'(Unknown author)+', 'Unknown author', ar)
+        if re.search(r'file history', ar, re.I) or not ar:
+            ar = 'Commons のファイルの履歴のとおり'
+        c['f']['a'] = ar if len(ar) <= 70 else ar[:68] + '…'
+    core = lambda x: re.split(r'[（(　 ]', re.sub(r'^首都', '', x))[0].strip()
+    c['kdiff'] = c['kcap'] if c['s'] != 'japan' and c['kcap'] and core(c['capfull']) != re.split(r'[（(]', c['kcap'])[0] else ''
+    for k in ['kn', 'note', 'bytes', 'kcap']:
+        c.pop(k, None)
+assert sum(1 for c in WC if c['s'] != 'japan') == 195
+lic = {}
+for c in WC:
+    if 'l' in c['f']:
+        lic[c['f']['l']] = lic.get(c['f']['l'], 0) + 1
+
+
+def wtable():
+    out = []
+    for c in WC:
+        out.append(f'<tr><td>{html.escape(WRN[c["r"]]["n"])}</td><td>{html.escape(c["np"])}</td><td>{html.escape(c["kpn"])}</td><td>{html.escape(c["capfull"])}</td><td>{html.escape(c["capdt"])}</td></tr>')
+    return ''.join(out)
+
+
+def ftable():
+    out = []
+    for c in WC:
+        f = c['f']
+        if f.get('law'):
+            out.append(f'<tr><td>{html.escape(c["np"])}</td><td>{a(LAW_URL, "法律の寸法で作成者が描いた")}</td><td>—</td><td>—</td></tr>')
+        else:
+            out.append(f'<tr><td>{html.escape(c["np"])}</td><td>{a(f["u"], f["t"])}</td><td>{html.escape(f["l"])}</td><td>{html.escape(f["a"][:80])}</td></tr>')
+    return ''.join(out)
+
+
 ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <p class="alead">この ずかんの きまり、たしかめた こと、まだ たしかめて いない こと、出典を まとめました。カードごとの根拠は、各カードの「おとなの かたへ（こんきょ）」にあります。</p>
 <section class="aset" id="aset" aria-labelledby="aseth">
@@ -212,13 +290,13 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <p class="tstat" id="homestat" aria-live="polite"></p>
 </div>
 </section>
-<nav class="atoc" aria-label="もくじ"><button data-a="a-zentai">ぜんたい</button><button data-a="a-chizu">ちず</button><button data-a="a-chiho">ちほう</button><button data-a="a-tonari">となり</button><button data-a="a-yumei">ゆうめいな もの</button><button data-a="a-quiz">クイズ</button><button data-a="a-menseki">めんせき</button><button data-a="a-jinko">じんこう</button><button data-a="a-kencho">けんちょう</button><button data-a="a-ichiran">いちらん表</button><button data-a="a-tsukai">つかいかた</button><button data-a="a-src">出典</button></nav>
+<nav class="atoc" aria-label="もくじ"><button data-a="a-zentai">ぜんたい</button><button data-a="a-chizu">ちず</button><button data-a="a-chiho">ちほう</button><button data-a="a-tonari">となり</button><button data-a="a-yumei">ゆうめいな もの</button><button data-a="a-quiz">クイズ</button><button data-a="a-menseki">めんせき</button><button data-a="a-jinko">じんこう</button><button data-a="a-kencho">けんちょう</button><button data-a="a-ichiran">いちらん表</button><button data-a="a-sekai">せかいの くに</button><button data-a="a-kokki">こっき</button><button data-a="a-kuni">くにの 表</button><button data-a="a-tsukai">つかいかた</button><button data-a="a-src">出典</button></nav>
 <div class="in">
 <section class="acat" id="a-zentai"><h3>ぜんたい</h3>
 <h4>きまり</h4><ul>
-<li>国（国土交通省・国土地理院・総務省・農林水産省・経済産業省）の公式資料と、都の条例で確かめられたことだけを載せる。確かめられないことは載せない</li>
+<li>国（国土交通省・国土地理院・総務省・農林水産省・経済産業省・外務省）の公式資料と、法令・都の条例で確かめられたことだけを載せる。確かめられないことは載せない（外国の国旗の画像は Wikimedia Commons）</li>
 <li>子ども向けの一言は、確かめた事実（都道府県庁のある市区、収穫量1位の農作物、郷土料理百選の料理、製造品出荷額がいちばん多い産業）だけを、作成者がひらがなで言い換えたもの。漢字には ふりがなを つける。ふりがなを公式の資料で確かめられない料理名は、子ども向けの行には出さない</li>
-<li>このページは、国や都道府県が作ったものではありません</li>
+<li>このページは、国や都道府県・外国の政府が作ったものではありません。国旗は、それぞれの国の政府が関わっているという意味で使ってはいません</li>
 </ul>
 <h4 class="done">たしかめた こと（2026年12月23日）</h4><ul>
 <li>47都道府県の名前・読み・都道府県コードを、総務省「全国地方公共団体コード」で照合</li>
@@ -300,6 +378,38 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <section class="acat" id="a-ichiran"><h3>いちらん表</h3>
 <div class="tscroll"><table><thead><tr><th>コード</th><th>都道府県</th><th>地方</th><th>面積 km²</th><th>順位</th><th>人口</th><th>順位</th><th>庁の所在地</th></tr></thead><tbody>{table_rows()}</tbody></table></div>
 </section>
+<section class="acat" id="a-sekai"><h3>せかいの くに</h3>
+<h4>きまり</h4><ul>
+<li>載せたのは、外務省「{a(AREA_IDX, "国・地域")}」で「国」とされている 195か国と日本の、あわせて 196か国。「その他の地域」（北朝鮮・台湾・香港・マカオ・パレスチナ・北極・南極）は載せていない</li>
+<li>地域の分け方（アジア・大洋州・北米・中南米・欧州・中東・アフリカ）は、外務省の地域別のページ（{"、".join(a(REGION_URL[r["k"]], r["n"]) for r in WRG)}）のとおり。日本はキッズ外務省の「エリアをえらぼう」でアジアに入っている。くにの数：{"、".join(f'{r["n"]} {sum(1 for c in WC if c["r"]==r["k"])}' for r in WRG)}</li>
+<li>カードの国名は、外務省「国・地域」の表記（例：イタリア）。ただし 米国・中国・韓国 は、キッズ外務省の表記（アメリカ合衆国・中華人民共和国・大韓民国）にした（漢字の読みを外務省のページで確かめられるため）</li>
+<li>首都は、外務省の各国の「基礎データ」の「首都」の欄による（括弧の中の人口などは子ども向けの行には出さない）。キッズ外務省の表には、最新の情報を反映していないことがあるという注意書きがあるので、首都は基礎データを使った。基礎データとキッズ外務省の表で書き方がちがう国は、カードの「おとなの かたへ」に両方を書いた（ナウル＝ヤレン、ブルンジ＝ギテガ など）</li>
+<li>国名・首都の漢字の ふりがなは、キッズ外務省のページの ふりがな、{a(JOYO_URL, "常用漢字表")}（平成22年内閣告示第2号）の音訓、{a(TOUBEN_URL, "内閣の答弁書")}（日本＝にほん）で確かめた。地域の読み（ほくべい・ちゅうなんべい・ちゅうとう）は常用漢字表の音読み、たいようしゅう・おうしゅうはキッズ外務省の ふりがな</li>
+<li>世界地図は描いていない</li>
+</ul>
+<h4 class="done">たしかめた こと（2026年12月24日）</h4><ul>
+<li>外務省の7つの地域別のページの国の数の合計が195で、どの国も1つの地域にだけ入ることを確かめた</li>
+<li>キッズ外務省「{a(KIDS_BASIC, "世界の国々 基本情報")}」の表（196行）の国名と、「国・地域」の国名を1つずつ対応させ、もれ・重なりがないことを確かめた</li>
+<li>195か国すべての「基礎データ」のページを開き、「首都」の欄とページの日付を書き写した（下の「くにの 表」）</li>
+<li>国旗の画像は、外務省「{a(KIDS_KOKKI, "世界の国旗")}」の画像と見くらべ、旗の種類（国章の入った旗かどうか、色合い）がちがう国は、同じ種類の Commons の画像にかえた（ボリビア・コスタリカ・ベネズエラ・ホンジュラス。アフガニスタンは外務省の画像と同じイスラム共和国の旗）</li>
+<li>日本の国旗の寸法は、e-Gov 法令API で取った「国旗及び国歌に関する法律」（{WJ["law"]["num"]}、現行）の別記第一の文字で確かめた</li>
+</ul>
+<h4 class="todo">まだ たしかめて いない こと</h4><ul>
+<li>外務省のページは、GitHub Actions からは取れなかった（403）。このため、作成者がブラウザで表示して書き写した（取得のファイルは残していない）</li>
+<li>国旗の画像は、それぞれの国の法令の寸法・色までは確かめていない（Commons の画像をそのまま使った）。外務省の国旗の画像は縦横の比がそろえてあり、このページの旗（それぞれの国の比のとおりの Commons の画像）と形がちがうことがある</li>
+<li>基礎データのページの日付は国ごとにちがう（いちばん古いものは令和3年）</li>
+<li>オマーンの国旗の画像のライセンス（Open Government Licence – Oman 1.0）の本文は、オマーン政府のページが表示できず読めていない。Commons に書かれた作者・出典・ライセンスをそのまま書いた</li>
+</ul></section>
+<section class="acat" id="a-kokki"><h3>こっき（国旗の画像）</h3><ul>
+<li>日本：{a(LAW_URL, "「国旗及び国歌に関する法律」")}（{WJ["law"]["num"]}）の別記第一の寸法どおりに作成者が描いた（縦は横の3分の2、日章の直径は縦の5分の3、日章の中心は旗の中心、地は白色、日章は紅色）。法律は色の数値を定めていないので、紅色は #BC002D で描いた</li>
+<li>ほかの国：Wikimedia Commons の画像（{a(COMMONS_API, "Commons の API")} で {WJ["flags_fetched"][:10]} に取得）。ライセンス：{"、".join(f"{k} {v}か国" for k, v in sorted(lic.items(), key=lambda x: -x[1]))}。Open Government Licence – Oman 1.0 は出典の表示が必要（下の表のとおり）。SVG を作成者が WebP（いちばん長い辺 960 ピクセル）に変換した</li>
+<li>外務省の{a(MOFA_TERMS, "法的事項")}にあるとおり、外国の国旗は、その国の政府が関わっていると誤解させる使い方をしてはいけない。Commons でも、ほとんどの国旗の画像に「記章（insignia）」の注意（国旗などの使い方は多くの国で制限されていて、著作権とは別の制限であること）がついている</li>
+</ul>
+<div class="tscroll"><table><thead><tr><th>国</th><th>Commons のファイル</th><th>ライセンス</th><th>作者など</th></tr></thead><tbody>{ftable()}</tbody></table></div>
+</section>
+<section class="acat" id="a-kuni"><h3>くにの 表</h3>
+<div class="tscroll"><table><thead><tr><th>地域</th><th>国名</th><th>正式な国名（キッズ外務省）</th><th>首都（基礎データ）</th><th>基礎データの日付</th></tr></thead><tbody>{wtable()}</tbody></table></div>
+</section>
 <section class="acat" id="a-tsukai"><h3>つかいかた（3さい5かげつ むけに したこと）</h3><ul>
 <li>子どもが見る一言は ひらがなだけ。漢字の名前には ふりがなを つけた。音は出ない</li>
 <li>ひらくと「いちらん」。上の日本地図の都道府県をタップすると、その都道府県のカードが ひらく。地図が小さいときは、2本の指で ひろげるか、上の「ちほう」のタブ（とうほく・かんとう など）で その地方だけを大きく見る</li>
@@ -307,7 +417,8 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>「カード」で 1まいずつ、横に スワイプで となりの カードへ。「おおきく」で 1まいを がめんいっぱいに出す（おとな向けの説明は かくれる。左上の ✕ で もどる）</li>
 <li>島が遠くにある都道府県（青森県・東京都・石川県・島根県・長崎県・鹿児島県・沖縄県）は、絵を タップすると「しまも ぜんぶ」の絵に かわる</li>
 <li>カードの ☆ を おすと「すき」に あつまる。この ブラウザの中だけに おぼえる</li>
-<li>「クイズ」は4つ。「どれ？」は 名前を きいて 2〜4まいの絵から えらぶ（「かたち」か「ちず」を えらべる）。「なあに？」は 絵を見て 名前を あてる。「どこ？」は 地図を タップ、「どっち？」は 大きいほうを えらぶ</li>
+<li>「クイズ」は4つ。「どれ？」は 名前を きいて 2〜4まいの絵から えらぶ（「けんの かたち」「けんの ばしょ」「こっき」を えらべる）。「なあに？」は 絵を見て 名前を あてる。「どこ？」は 地図を タップ、「どっち？」は 大きいほうを えらぶ</li>
+<li>下の「せかい」で、せかいの くにの こっきを みる。上の タブ（アジア・たいようしゅう など）で 地域ごとに みられる。タブの数字は その地域の くにの数</li>
 <li>「せってい」で「うちの けん」を えらぶと、地図に 🏠 が出て、カードで うちの けんと くらべられる</li>
 <li>スマホの「もどる」で、まえに みていた がめんに もどる</li>
 <li>GitHub Pages で ひらいた ページは、ホーム画面に追加すると アプリのように ひらける。いちど ひらいた あとは、でんぱが なくても みられる（この ブラウザの中だけに のこる）</li>
@@ -323,7 +434,11 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>農作物：「作物統計調査」（農林水産省）（{a(YASAI_URL, "令和7年産 野菜生産出荷統計")}、{a(KAJU_URL, "令和7年産 果樹生産出荷統計")}、{a(FUTSU_URL, "令和7年産 作物統計（普通作物・飼料作物・工芸農作物）")}、e-Stat、2026年12月23日取得）を加工して作成（都道府県ごとに1位の品目を抜き出した）。{a(ESTAT_TERMS, "e-Stat 利用規約")}、{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
 <li>郷土料理：{a(HYAKU_URL, "農林水産省「農山漁村の郷土料理百選」")}、{a(UCHI_URL, "農林水産省「うちの郷土料理」")}（2026年12月23日に利用）。料理名と読みだけを使い、写真や文章は使っていない。{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
 <li>工業：「2025年経済構造実態調査（製造業事業所調査）地域別統計表」（経済産業省・総務省）（{a(METI_URL)}、2026年12月23日取得）を加工して作成（都道府県ごとに1位の産業中分類を抜き出した）。{a(METI_TERMS, "経済産業省 利用規約（公共データ利用規約 第1.0版 に準拠）")}</li>
-<li>え：このページの地図・形・アイコンは、すべて作成者が上の国土数値情報から描いた図です。絵文字は端末の文字（フォント）で表示しています。写真・人物・車のナンバーなど、個人がわかるものは使っていません</li>
+<li>え：このページの地図・形・アイコンは、すべて作成者が上の国土数値情報から描いた図です（国旗の画像は上のとおり）。絵文字は端末の文字（フォント）で表示しています。写真・人物・車のナンバーなど、個人がわかるものは使っていません</li>
+<li>国の一覧・地域・首都・国名：出典：外務省ウェブサイト（{a(AREA_IDX)}、各地域のページ、各国の「基礎データ」のページ）、キッズ外務省（{a(KIDS_BASIC)}、{a(KIDS_KOKKI)}、{a(KIDS_SCHOOL_CN)}）（2026年12月24日に利用）。国名・首都を抜き出し、子ども向けの国名と首都の行は作成者が作成。{a(MOFA_TERMS, "外務省「法的事項」")}（公共データ利用規約 第1.0版）</li>
+<li>漢字の読み：{a(JOYO_URL, "文化庁「常用漢字表」（平成22年内閣告示第2号）")}（2026年12月23日取得）、{a(TOUBEN_URL, "衆議院「日本国号に関する質問主意書」に対する答弁書（内閣衆質171第570号）")}（2026年12月24日に確認）</li>
+<li>日本の国旗：{a(LAW_URL, "「国旗及び国歌に関する法律」（e-Gov 法令検索）")}（e-Gov 法令API で2026年12月23日取得）。{a(EGOV_TERMS, "e-Gov 利用規約")}</li>
+<li>外国の国旗：Wikimedia Commons（上の「こっき」の表のファイルとライセンス）</li>
 <li>文字：Zen Maru Gothic（Google Fonts、SIL Open Font License 1.1）</li>
 </ul>
 <h4>取得した ファイル（GitHub Actions で国の サイトから取得）</h4><ul>{prov_rows()}</ul>
@@ -336,7 +451,14 @@ out = (tpl.replace('__P__', json.dumps(P, ensure_ascii=False, separators=(',', '
           .replace('__REG__', json.dumps([{'k': R['k'], 'n': R['n'], 'r': R['r'], 'pcs': R['pcs'], 'vb': G['RB'][R['k']], 'lab': LAB[R['k']]} for R in RJ['R']], ensure_ascii=False, separators=(',', ':')))
           .replace('__JMSYM__', sym).replace('__JMMSYM__', symm)
           .replace('__JMVB__', f'0 0 {W:g} {H}').replace('__JMMVB__', ' '.join(map(str, mvb)))
+          .replace('__C__', json.dumps(WC, ensure_ascii=False, separators=(',', ':')))
+          .replace('__WR__', json.dumps(WRG, ensure_ascii=False, separators=(',', ':')))
           .replace('__ADULT__', ADULT))
 assert '__' not in out.replace('__proto__', ''), [l for l in out.split('\n') if '__' in l][:3]
 open(f'{OUTDIR}/index.html', 'w').write(out)
+import datetime
+SWV = 'cz-' + datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y%m%d%H%M')
+sw = open(os.path.join(HERE, 'sw.template.js')).read().replace('__V__', SWV).replace('__FLAGS__', json.dumps([f'img/f/{c["s"]}.webp' for c in WC]))
+open(f'{OUTDIR}/sw.js', 'w').write(sw)
+print('sw.js', SWV)
 print('index.html', len(out.encode()))

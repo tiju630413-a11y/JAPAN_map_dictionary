@@ -1,8 +1,8 @@
 # JAPAN_map_dictionary
 
-ちず ずかん（にほんの とどうふけん）
+ちず ずかん（にほんの とどうふけん・せかいの くにと こっき）
 
-3さいの子どもが大人といっしょに見る、日本の47都道府県の図鑑です。法令や国の公式資料（一次情報）で確かめられたことだけを載せる方針です。
+3さいの子どもが大人といっしょに見る、日本の47都道府県と世界の196か国（国旗）の図鑑です。法令や国の公式資料（一次情報）で確かめられたことだけを載せる方針です。
 
 ## 開き方
 
@@ -11,10 +11,11 @@
 ## ファイル
 
 - `index.html` … ページ本体（データ・地図・クイズをすべて含む）
-- `img/` … アプリのアイコンと `app.webmanifest`（ホーム画面に追加したとき用）
+- `img/` … アプリのアイコンと `app.webmanifest`（ホーム画面に追加したとき用）、`img/f/` … 国旗の画像（WebP）
 - `sw.js` … 一度見たページをオフラインでも開けるようにするためのファイル（GitHub Pages で開いたときだけ有効）
 - `tools/`・`.github/workflows/fetch-sources.yml` … 一次資料を国のサイトから取得し、地図を都道府県ごとにまとめて簡略化する GitHub Actions。結果は `sources` ブランチに置く
-- `build/` … `sources` ブランチの資料から `index.html` を作るスクリプト（`build_data.py`→`build_geo.py`→`build_facts.py`→`build_kyodo.py`→`build_page.py` の順。`regions.json`＝10地方、`hyakusen.json`＝郷土料理百選の表を書き写したもの、`kyodo_yomi.json`＝料理名の読みと確かめたページ）
+- `tools/fetch_world.sh`・`tools/flags.py`・`.github/workflows/fetch-world.yml` … 国旗（Wikimedia Commons）・常用漢字表・国旗及び国歌に関する法律を取得する GitHub Actions。結果は `sources-world` ブランチに置く（外務省のサイトは Actions から取れないため、ブラウザで読んで `build/world_*.tsv` に書き写した）
+- `build/` … `sources`・`sources-world` ブランチの資料から `index.html` を作るスクリプト（`build_data.py`→`build_geo.py`→`build_facts.py`→`build_kyodo.py`→`build_world.py`→`build_page.py` の順。`world_regions.tsv`＝外務省「国・地域」の地域と国、`world_kids.tsv`＝キッズ外務省の国名の表、`world_capitals.tsv`＝各国の基礎データの首都。`regions.json`＝10地方、`hyakusen.json`＝郷土料理百選の表を書き写したもの、`kyodo_yomi.json`＝料理名の読みと確かめたページ）
 
 ## 出典
 
@@ -28,4 +29,9 @@
 - 郷土料理：農林水産省「農山漁村の郷土料理百選」（平成19年12月選定）、読みがなは農林水産省「うちの郷土料理」で確認
 - 工業：経済産業省・総務省「2025年経済構造実態調査（製造業事業所調査）」地域別統計表 第1表を加工して作成
 
-くわしい出典・取得日・加工の内容は、ページの「おとなへ」にあります。このページは国や都道府県が作ったものではありません。
+- 国の一覧・地域・首都・国名：出典：外務省ウェブサイト（https://www.mofa.go.jp/mofaj/area/index.html、各地域のページ、各国の基礎データ）、キッズ外務省（https://www.mofa.go.jp/mofaj/kids/ichiran/basic.html）。公共データ利用規約（第1.0版）
+- 漢字の読み：文化庁「常用漢字表」（平成22年内閣告示第2号）、衆議院 質問第570号に対する答弁書（日本＝にほん）
+- 日本の国旗：「国旗及び国歌に関する法律」（平成十一年法律第百二十七号）別記第一の寸法で作成
+- 外国の国旗：Wikimedia Commons（ファイル名・ライセンス・作者はページの「おとなへ」の「こっき」の表）
+
+くわしい出典・取得日・加工の内容は、ページの「おとなへ」にあります。このページは国や都道府県・外国の政府が作ったものではありません。

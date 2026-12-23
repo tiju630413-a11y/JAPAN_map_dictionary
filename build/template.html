@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ちず ずかん</title>
-<meta name="claude:search" content="日本の47都道府県を、地図とカードで見る子ども向けの図鑑。地方（10地方）ごとの地図、となりの都道府県、収穫量1位の農作物、郷土料理百選、いちばん多い工業、面積・人口・県庁のある市を国の資料で確かめて載せている。地図をタップする「どこ？」、大きさをくらべる「どっち？」などのクイズと、うちの県の設定がある。都道府県図鑑、日本地図パズルのような絵本アプリ。">
+<meta name="claude:search" content="日本の47都道府県を地図とカードで、世界の196か国を国旗のカードで見る子ども向けの図鑑。地方（10地方）ごとの地図、となりの都道府県、収穫量1位の農作物、郷土料理百選、いちばん多い工業、面積・人口・県庁のある市を国の資料で確かめて載せている。地図をタップする「どこ？」、大きさをくらべる「どっち？」などのクイズと、うちの県の設定がある。国旗は外務省の国・地域の一覧（195か国と日本）と各国の基礎データの首都、日本の国旗は国旗及び国歌に関する法律の寸法で描いたもの。国旗クイズ「どれ？」「なあに？」もある。都道府県図鑑・国旗図鑑の絵本アプリ。">
 <meta name="theme-color" content="#0b4ea2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ちずずかん">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="icon" href="img/icon.webp" type="image/webp">
-<meta name="description" content="3さいの子どもが大人といっしょに見る、日本の都道府県の図鑑。形は国土数値情報（行政区域）、面積は国土地理院の面積調、人口は令和7年国勢調査、地方は家計調査の10地方、農作物は作物統計、郷土料理は農林水産省の郷土料理百選、工業は経済構造実態調査で確かめたものだけを載せています。">
+<meta name="description" content="3さいの子どもが大人といっしょに見る、日本の都道府県と世界の国（国旗）の図鑑。形は国土数値情報（行政区域）、面積は国土地理院の面積調、人口は令和7年国勢調査、地方は家計調査の10地方、農作物は作物統計、郷土料理は農林水産省の郷土料理百選、工業は経済構造実態調査、世界の国は外務省「国・地域」と各国の基礎データ、国旗は Wikimedia Commons（日本は法律の寸法）で確かめたものだけを載せています。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -146,9 +146,21 @@ dt{color:var(--sub);font-weight:700}dd{margin:0;overflow-wrap:anywhere}
 .tile .im svg{display:block;width:100%;height:100%}
 .tile .tn{font-size:15px;font-weight:900;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .tile .tn rt{font-size:.6em}
+.tile .tn.tf{font-size:max(11px,min(15px,calc((min(100vw,560px) - 88px) / 3 / (var(--n) + .3))));letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
 .tile .tc{font-size:12px;color:var(--sub);line-height:1.2}
 .tile .fs{position:absolute;right:6px;top:4px;color:#ffb400;font-size:20px;text-shadow:0 0 3px #fff}
 .tile .fh{position:absolute;left:6px;top:4px;font-size:18px}
+/* ---- くに・こっき ---- */
+.fimg{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(20,32,46,.55)) drop-shadow(0 2px 3px rgba(20,32,46,.18))}
+.art.fl{background:var(--chip);padding:clamp(14px,4vw,24px)}
+.art.fl .fimg{height:min(34vh,260px)}
+body.big .art.fl .fimg{height:52dvh}
+.tile .im.fl{aspect-ratio:3/2;background:transparent;padding:4px;overflow:visible}
+.qo .fimg,.nimg .fimg{padding:8%}
+.qfl .qo,.nimg.qfl{aspect-ratio:3/2}
+.nimg.qfl{width:min(100%,420px)}
+.oo .fimg{aspect-ratio:3/2}
+.tab .ico .wn{font-size:22px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .hsel{font:inherit;font-size:17px;font-weight:700;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 10px;max-width:100%}
 .empty{color:#fff;font-size:20px;font-weight:700;text-align:center;padding:40px 20px}
 /* ---- おおきく ---- */
@@ -293,7 +305,7 @@ body.big .bigx{display:grid;place-items:center;position:fixed;left:10px;top:10px
 </defs></svg>
 <div class="groups" role="group" aria-label="なにを みる？" id="groups"></div>
 <div class="top" id="top">
-<header><h1>ちず ずかん</h1><p class="counts">とどうふけん 47</p></header>
+<header><h1>ちず ずかん</h1><p class="counts">とどうふけん 47・くに 196</p></header>
 <div class="tabs" role="tablist" aria-label="しゅるい" id="tabs"></div>
 <div class="bar" id="bar">
 <div class="views" role="group" aria-label="みかた" id="views">
@@ -340,8 +352,15 @@ __ADULT__
 const P=__P__;
 const MAP=__MAP__;
 const REG=__REG__;
+const C=__C__;
+const WR=__WR__;
 const RG=Object.fromEntries(REG.map(r=>[r.k,r]));
 const PC=Object.fromEntries(P.map(p=>[p.c,p]));
+P.forEach(p=>{p.ty='p';p.key='ken:'+p.c});C.forEach(c=>{c.ty='c';c.key='kuni:'+c.s});
+const CS=Object.fromEntries(C.map(c=>[c.s,c]));
+const ITEM=Object.fromEntries([...P,...C].map(x=>[x.key,x]));
+const WRK=Object.fromEntries(WR.map(r=>[r.k,r]));
+const wOf=t=>t.startsWith('w_')?WRK[t.slice(2)]:null;
 const rb=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
 const plain=s=>s.replace(/\{([^|}]+)\|[^}]+\}/g,'$1');
 const $=id=>document.getElementById(id);
@@ -356,9 +375,18 @@ let home='';
 try{const h=localStorage.getItem(HKEY)||'';if(PC[h])home=h}catch(e){}
 const homeP=()=>home?PC[home]:null;
 const kidOf=p=>{const t=TYPE[p.t];return `${t[1]}が ある ${t[2]}は ${p.capk} だよ`};
+const kidC=c=>c.cap?`しゅとは ${rb(c.cap)} だよ`:`${WRK[c.r].r}の くに だよ`;
+const kidAny=o=>o.ty==='c'?kidC(o):kidOf(o);
+const nameAny=o=>o.ty==='c'?o.n:kname(o);
+const plainAny=o=>o.ty==='c'?o.np:o.n;
+const wb=s=>s.replace(/・/g,'・<wbr>');
+const tnN=c=>Math.min(9,Math.max(...c.np.split('・').map(x=>x.length)));
+const flagIMG=(c,lazy)=>`<img class="fimg" src="img/f/${c.s}.webp" width="${c.w}" height="${c.h}" alt="${c.np}の こっき"${lazy?' loading="lazy"':''} decoding="async">`;
 const TABS=[
  {k:'ken',t:'ぜんぶ',all:1},
  ...REG.map(r=>({k:r.k,t:r.r,rg:r})),
+ {k:'sekai',t:'ぜんぶ',wall:1},
+ ...WR.map(r=>({k:'w_'+r.k,t:r.r,wr:r})),
  {k:'fav',t:'すき'},
  {k:'quiz',t:'どれ？',ch:'？'},
  {k:'nani',t:'なあに？',ch:'👀'},
@@ -371,12 +399,16 @@ function tabIco(t){
   if(ICO[t.k])return ICO[t.k];
   let h=t.ch||'';
   if(t.all)h=`<svg viewBox="__JMMVB__"><use href="#jmm" class="jall"/></svg>`;
+  if(t.wall)h=FLAGICO;
+  if(t.wr)h=`<span class="wn">${C.filter(c=>c.r===t.wr.k).length}</span>`;
   if(t.rg)h=`<svg viewBox="__JMMVB__"><use href="#jmm" class="rb"/><g class="rh" style="stroke-width:22px;stroke-linejoin:round">${P.filter(p=>p.rg===t.k).map(p=>`<path d="${p.map}"/>`).join('')}</g></svg>`;
   return ICO[t.k]=h;
 }
 const JPICO=`<svg viewBox="__JMMVB__" aria-hidden="true"><use href="#jmm"/></svg>`;
+const FLAGICO=`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 5v31" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path d="M12 7h20l-4.5 7 4.5 7H12z" fill="#d7141a"/></svg>`;
 const GROUPS=[
  {k:'nihon',t:'にほん',ico:JPICO,tabs:['ken',...REG.map(r=>r.k)]},
+ {k:'sekai',t:'せかい',ico:FLAGICO,tabs:['sekai',...WR.map(r=>'w_'+r.k)]},
  {k:'fav',t:'すき',gi:'★',cls:'star',tabs:['fav']},
  {k:'quiz',t:'クイズ',gi:'？',tabs:['quiz','nani','doko','ooki']},
  {k:'info',t:'おとなへ',gi:'i',cls:'inf',tabs:['info']}
@@ -420,12 +452,32 @@ function cmpHTML(p){
   const h=homeP();if(!h||h.c===p.c)return '';
   return `<p class="cmp">🏠 うちの けん（${rb(kname(h))}）より ${p.ac>h.ac?'ひろくて':'せまくて'}、ひとが ${p.pop>h.pop?'おおい':'すくない'} よ</p>`;
 }
+function flagCredit(c){
+  const f=c.f;
+  if(f.law)return `「国旗及び国歌に関する法律」（${f.law}）の別記第一の寸法どおりに作成者が描いた（縦は横の3分の2、日章の直径は縦の5分の3、日章の中心は旗の中心、地は白色、日章は紅色）。法律は色の数値を定めていないので、紅色は #BC002D で描いた`;
+  return `Wikimedia Commons「<a href="${f.u}" target="_blank" rel="noopener">${f.t}</a>」（${f.lu?`<a href="${f.lu}" target="_blank" rel="noopener">${f.l}</a>`:f.l}、作者：${f.a}、${f.ts} の版${f.cr?`。${f.cr}`:''}）。SVG を作成者が WebP に変換した`;
+}
+function cCardHTML(c){
+  const R=WRK[c.r],cd=c.s==='japan';
+  return `<article class="card" data-k="${c.key}"><div class="art fl">${flagIMG(c,true)}</div>
+<div class="head"><div><p class="kind">せかいの くに</p>
+<h2 class="name">${wb(rb(c.n))}</h2><p class="tags"><span class="rgp">${R.r}</span></p></div></div>
+<p class="kid">${kidC(c)}</p>
+<details><summary>おとなの かたへ（こんきょ）</summary><dl>
+<dt>なまえ</dt><dd>${cd?'日本':`${c.short}（外務省「国・地域」の表記）`}。正式な国名：${c.kpn}（キッズ外務省「世界の国々」）。英語：${c.en}</dd>
+<dt>ちいき</dt><dd>${R.n}（外務省「国・地域」の地域別のページ${cd?'。日本はキッズ外務省の地域の選択による':''}）</dd>
+<dt>しゅと</dt><dd>${cd?'東京（キッズ外務省「世界の国々」の表）':`${c.capfull}（外務省「${c.short}基礎データ」、ページの日付 ${c.capdt}）`}${c.kdiff?`。キッズ外務省の表では「${c.kdiff}」`:''}${c.nt?'。'+c.nt:''}</dd>
+<dt>こっき</dt><dd>${flagCredit(c)}</dd>
+<dt>ふりがな</dt><dd>${c.rs}</dd>
+</dl></details></article>`;
+}
 function cardHTML(p,vi){
+  if(p.ty==='c')return cCardHTML(p);
   const two=!!p.a, v=vi&&two?p.a:p.m, nm=p.n, R=RG[p.rg];
   const art=shapeSVG(p,v,'shape',`${nm}の かたち`);
   const artEl=two?`<button class="art" data-act="next" aria-label="ちがう ひろさで みる">${art}<span class="hint">タップで かわる ${vi+1}/2</span></button>`:`<div class="art">${art}</div>`;
   const chips=two?`<div class="row" role="group" aria-label="みる ひろさ">${['おもな ところ','しまも ぜんぶ'].map((t,j)=>`<button class="chip" data-act="v" data-j="${j}" aria-pressed="${j===vi}">${t}</button>`).join('')}</div>`:'';
-  return `<article class="card" data-id="${p.c}">${artEl}
+  return `<article class="card" data-id="${p.c}" data-k="${p.key}">${artEl}
 ${chips}
 <div class="head"><div><p class="kind">${rb('{都道府県|とどうふけん}の ばんごう')} ${p.c}</p>
 <h2 class="name">${rb(kname(p))}</h2><p class="tags"><span class="rgp">${rb(rname(R))} ちほう</span>${home===p.c?'<span class="hb">🏠 うちの けん</span>':''}</p></div><span class="loc" aria-hidden="true">${locSVG(p)}</span></div>
@@ -463,7 +515,7 @@ function mapSVG(o){
 /* ---- すき（この ブラウザだけ） ---- */
 const FKEY='chizu-zukan-fav-v1';
 let favs=[];
-try{const f=JSON.parse(localStorage.getItem(FKEY)||'[]');if(Array.isArray(f))favs=f.filter(x=>typeof x==='string'&&P.some(p=>'ken:'+p.c===x))}catch(e){}
+try{const f=JSON.parse(localStorage.getItem(FKEY)||'[]');if(Array.isArray(f))favs=f.filter(x=>typeof x==='string'&&!!ITEM[x])}catch(e){}
 const saveFav=()=>{try{localStorage.setItem(FKEY,JSON.stringify(favs))}catch(e){}};
 const isFav=k=>favs.includes(k);
 
@@ -505,7 +557,7 @@ adultEl.querySelector('.atoc').addEventListener('click',e=>{const b=e.target.clo
 /* ---- ようす ---- */
 const state={tab:'ken',i:0,view:'list',v:{},last:{},big:false};
 let cards=[];
-const listFor=t=>t==='fav'?favs.map(k=>P.find(p=>'ken:'+p.c===k)).filter(Boolean):RG[t]?P.filter(p=>p.rg===t):P;
+const listFor=t=>t==='fav'?favs.map(k=>ITEM[k]).filter(Boolean):RG[t]?P.filter(p=>p.rg===t):t==='sekai'?C:wOf(t)?C.filter(c=>c.r===wOf(t).k):P;
 const list=()=>listFor(state.tab);
 
 function renderNav(){
@@ -517,7 +569,7 @@ function renderNav(){
 }
 function decorate(card){
   if(card.querySelector(':scope>.fav'))return;
-  const k='ken:'+card.dataset.id;
+  const k=card.dataset.k;
   const b=document.createElement('button');b.className='fav';b.dataset.fav=k;
   setFavBtn(b,isFav(k));card.prepend(b);
 }
@@ -529,14 +581,16 @@ function renderDeck(){
   cards.forEach(c=>{decorate(c);seen.observe(c)});
 }
 function tileHTML(p,i){
+  if(p.ty==='c')return `<button class="tile" data-i="${i}" aria-label="${p.np}">${isFav(p.key)?'<span class="fs" aria-hidden="true">★</span>':''}<span class="im fl">${flagIMG(p,true)}</span><span class="tn tf" style="--n:${tnN(p)}">${wb(rb(p.n))}</span></button>`;
   const star=isFav('ken:'+p.c)?'<span class="fs" aria-hidden="true">★</span>':'';
   return `<button class="tile" data-i="${i}" aria-label="${p.n}">${star}${home===p.c?'<span class="fh" aria-hidden="true">🏠</span>':''}<span class="im">${tileSVG(p)}</span><span class="tn">${rb(kname(p))}</span></button>`;
 }
 let mapKey='';
 function renderList(){
-  const t=state.tab,R=RG[t],L=list(),isMap=isMapTab(t);
-  jmapEl.hidden=!isMap;rheadEl.hidden=!R;
+  const t=state.tab,R=RG[t],WW=wOf(t),L=list(),isMap=isMapTab(t);
+  jmapEl.hidden=!isMap;rheadEl.hidden=!R&&!WW&&t!=='sekai';
   if(R)rheadEl.innerHTML=`${rb(rname(R))}ちほう<small>${L.length}つの ${L.every(p=>p.t==='県')?'けん':'とどうふけん'}</small>`;
+  else if(WW||t==='sekai')rheadEl.innerHTML=WW?`${WW.r}<small>${L.length}の くに</small>`:`せかいの くに<small>ぜんぶで ${L.length}</small>`;
   const key=t+'|'+home;
   if(isMap&&mapKey!==key){jmapEl.innerHTML=mapSVG({vb:R&&R.vb,rg:R&&R.k,labels:!!R})+'<p>ちずの とどうふけんを タップすると、カードが ひらくよ</p>';mapKey=key}
   grid.innerHTML=L.map(tileHTML).join('');
@@ -654,17 +708,19 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&state.big){setBig(false);ret
 const seen=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){const i=cards.indexOf(e.target);if(i>=0){state.i=i;upd()}}})},{root:deck,threshold:[.6]});
 
 /* ---- クイズ「〇〇は どれ？」 ---- */
-const QCATS=[{k:'shape',t:'かたち'},{k:'map',t:'ちず'}];
-const qPic=(cat,p)=>cat==='map'?mapQuizSVG(p):tileSVG(p);
+const QCATS=[{k:'shape',t:'かたち'},{k:'map',t:'ちず'},{k:'flag',t:'こっき'}];
+const qPic=(cat,p)=>cat==='flag'?flagIMG(p):cat==='map'?mapQuizSVG(p):tileSVG(p);
+const qPool=cat=>cat==='flag'?C:P;
 const Q={cat:'shape',n:3,cur:null,opts:[],done:false,stars:0,recent:[],timer:0};
 const QKEY='chizu-zukan-quiz-v1';
 try{const o=JSON.parse(localStorage.getItem(QKEY)||'{}');if(o&&QCATS.some(c=>c.k===o.cat))Q.cat=o.cat;if(o&&[2,3,4].includes(o.n))Q.n=o.n}catch(e){}
 const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify({cat:Q.cat,n:Q.n}))}catch(e){}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function newQ(){
-  let cand=P.filter(x=>!Q.recent.includes(x.c));if(cand.length<Q.n)cand=P;
-  const ans=pick(cand);Q.recent=[ans.c,...Q.recent].slice(0,12);
-  const others=P.filter(x=>x.c!==ans.c);
+  const pool=qPool(Q.cat);
+  let cand=pool.filter(x=>!Q.recent.includes(x.key));if(cand.length<Q.n)cand=pool;
+  const ans=pick(cand);Q.recent=[ans.key,...Q.recent].slice(0,12);
+  const others=pool.filter(x=>x!==ans);
   const opts=[ans];while(opts.length<Q.n)opts.push(others.splice(Math.floor(Math.random()*others.length),1)[0]);
   for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
   Q.cur=ans;Q.opts=opts;Q.done=false;
@@ -676,26 +732,27 @@ function renderQuiz(fresh=true){
   quizEl.innerHTML=`<div class="qbox">
 <div class="qcats" role="group" aria-label="クイズの しゅるい">${QCATS.map(c=>`<button class="chip" data-qc="${c.k}" aria-pressed="${c.k===Q.cat}">${c.t}</button>`).join('')}</div>
 <div class="qset" role="group" aria-label="えの かず">えの かず ${[2,3,4].map(n=>`<button class="chip" data-qnn="${n}" aria-pressed="${n===Q.n}">${n}</button>`).join('')}</div>
-<p class="qq">${rb(kname(Q.cur))} は どれ？</p>
-<div class="qopts" data-n="${Q.opts.length}">${Q.opts.map((o,i)=>`<button class="qo" data-qi="${i}" aria-label="${i+1}ばんめ">${qPic(Q.cat,o)}</button>`).join('')}</div>
+<p class="qq">${wb(rb(nameAny(Q.cur)))} は どれ？</p>
+<div class="qopts${Q.cat==='flag'?' qfl':''}" data-n="${Q.opts.length}">${Q.opts.map((o,i)=>`<button class="qo" data-qi="${i}" aria-label="${i+1}ばんめ">${qPic(Q.cat,o)}</button>`).join('')}</div>
 <p class="qmsg" id="qmsg" aria-live="polite"></p>
 <div class="qfoot"><span class="qstars" aria-label="せいかい ${Q.stars}">${starsTxt(Q.stars)}</span><button class="qnext" data-qn="1">つぎ ›</button></div>
-<p class="qhint">おとなの かたへ：もんだいを よんで あげてください。「かたち」は とどうふけんの かたち、「ちず」は にほんの どこに あるかで えらびます</p>
+<p class="qhint">おとなの かたへ：もんだいを よんで あげてください。「かたち」は とどうふけんの かたち、「ちず」は にほんの どこに あるか、「こっき」は せかいの くにの こっきで えらびます</p>
 </div>`;
 }
 /* ---- クイズ「これ なあに？」 ---- */
-const N={cat:'shape',cur:null,shown:false,recent:[]};
+const N={cat:'shape',cur:null,shown:false,recent:[],pc:''};
 const NKEY='chizu-zukan-nani-v1';
 try{const o=JSON.parse(localStorage.getItem(NKEY)||'{}');if(o&&QCATS.some(c=>c.k===o.cat))N.cat=o.cat}catch(e){}
 const saveN=()=>{try{localStorage.setItem(NKEY,JSON.stringify({cat:N.cat}))}catch(e){}};
 function renderNani(fresh=true){
-  if(fresh||!N.cur){let cand=P.filter(x=>!N.recent.includes(x.c));if(!cand.length)cand=P;N.cur=pick(cand);N.recent=[N.cur.c,...N.recent].slice(0,15);N.shown=false}
+  const pool=qPool(N.cat);
+  if(fresh||!N.cur||N.cur.ty!==pool[0].ty){let cand=pool.filter(x=>!N.recent.includes(x.key));if(!cand.length)cand=pool;N.cur=pick(cand);N.recent=[N.cur.key,...N.recent].slice(0,15);N.shown=false}
   const o=N.cur;
   quizEl.innerHTML=`<div class="qbox">
 <div class="qcats" role="group" aria-label="しゅるい">${QCATS.map(c=>`<button class="chip" data-nc="${c.k}" aria-pressed="${c.k===N.cat}">${c.t}</button>`).join('')}</div>
 <p class="qq">これ なあに？</p>
-<button class="nimg" data-ns="1" aria-label="こたえを みる">${qPic(N.cat,o)}</button>
-<div class="nans" aria-live="polite">${N.shown?`<p class="nname">${rb(kname(o))}</p><p class="kid">${kidOf(o)}</p>`:`<button class="nshow" data-ns="1">こたえを みる</button>`}</div>
+<button class="nimg${N.cat==='flag'?' qfl':''}" data-ns="1" aria-label="こたえを みる">${qPic(N.cat,o)}</button>
+<div class="nans" aria-live="polite">${N.shown?`<p class="nname">${wb(rb(nameAny(o)))}</p><p class="kid">${kidAny(o)}</p>`:`<button class="nshow" data-ns="1">こたえを みる</button>`}</div>
 <div class="qfoot"><span></span><button class="qnext" data-nn="1">つぎ ›</button></div>
 <p class="qhint">おとなの かたへ：えを みせて「これ なあに？」と きいて あげてください。えか「こたえを みる」を おすと なまえが でます</p>
 </div>`;
@@ -797,19 +854,19 @@ quizEl.addEventListener('click',e=>{
     if(e.target.closest('[data-ns]')&&!N.shown){N.shown=true;renderNani(false)}
     return;
   }
-  const c=e.target.closest('[data-qc]');if(c){Q.cat=c.dataset.qc;saveQ();renderQuiz(false);return}
+  const c=e.target.closest('[data-qc]');if(c){const ch=qPool(c.dataset.qc)!==qPool(Q.cat);Q.cat=c.dataset.qc;saveQ();renderQuiz(ch);return}
   const nn=e.target.closest('[data-qnn]');if(nn){Q.n=+nn.dataset.qnn;saveQ();renderQuiz();return}
   if(e.target.closest('[data-qn]')){renderQuiz();return}
   const b=e.target.closest('.qo');if(!b||Q.done||b.disabled)return;
   const o=Q.opts[+b.dataset.qi],msg=$('qmsg');
-  if(o.c===Q.cur.c){
+  if(o===Q.cur){
     Q.done=true;Q.stars++;b.classList.add('ok');msg.className='qmsg good';msg.textContent='せいかい！';
     quizEl.querySelectorAll('.qo').forEach(x=>{if(x!==b)x.disabled=true});
     burst();
     quizEl.querySelector('.qstars').textContent=starsTxt(Q.stars);
     Q.timer=setTimeout(()=>{if(state.tab==='quiz')renderQuiz()},2200);
   }else{
-    b.classList.add('ng');b.disabled=true;msg.className='qmsg bad';msg.innerHTML=`ちがうよ。これは ${rb(kname(o))}。もう いちど！`;
+    b.classList.add('ng');b.disabled=true;msg.className='qmsg bad';msg.innerHTML=`ちがうよ。これは ${rb(nameAny(o))}。もう いちど！`;
   }
 });
 
