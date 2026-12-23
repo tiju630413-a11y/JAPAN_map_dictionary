@@ -4,11 +4,11 @@ set -euo pipefail
 mkdir -p outw/raw/mofa/data outw/raw/kids outw/raw/law
 PROV=outw/PROVENANCE.tsv
 printf 'file\turl\tfetched_utc\tbytes\tsha256\tlast_modified\tcontent_disposition\n' > "$PROV"
-UA="Mozilla/5.0 (compatible; chizu-zukan-fetch; +https://github.com/tiju630413-a11y/JAPAN_map_dictionary)"
+UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 get () {
   local url="$1" path="$2" hdr
   hdr=$(mktemp)
-  curl -fSL --retry 4 --retry-delay 5 -A "$UA" -D "$hdr" -o "$path" "$url" || { rm -f "$hdr" "$path"; return 1; }
+  curl -fSL --retry 4 --retry-delay 5 -A "$UA" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: ja,en;q=0.8" -D "$hdr" -o "$path" "$url" || { rm -f "$hdr" "$path"; return 1; }
   local lm cd
   lm=$(grep -i '^last-modified:' "$hdr" | tail -1 | cut -d' ' -f2- | tr -d '\r' || true)
   cd=$(grep -i '^content-disposition:' "$hdr" | tail -1 | cut -d' ' -f2- | tr -d '\r' || true)
