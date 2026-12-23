@@ -7,9 +7,11 @@ python3 tools/xlsx_dump.py out/raw
 mkdir -p work/n03 out/map
 unzip -l work/N03-20260101_GML.zip > out/map/n03_ziplist.txt
 unzip -q -o work/N03-20260101_GML.zip -d work/n03
-SHP=$(find work/n03 -name '*.shp' | head -1)
+# 2026年版のzipには都道府県単位のファイル（*_prefecture.shp）が入っているので、それを使う
+SHP=$(find work/n03 -name '*_prefecture.shp' | head -1)
+[ -n "$SHP" ] || SHP=$(find work/n03 -name '*.shp' | head -1)
 echo "SHP=$SHP"
-find work/n03 -name '*.xml' -exec cp {} out/map/ \;
+find work/n03 -name 'KS-META*.xml' -exec cp {} out/map/ \;
 find work/n03 -name '*.cpg' -exec cat {} \; > out/map/n03_cpg.txt || true
 
 MS="mapshaper-xl 14gb"
@@ -29,7 +31,8 @@ $MS -i work/pref_full.shp \
   -each 'a_m2 = Math.round(this.area)' \
   -filter 'a_m2 < 2000000' \
   -points inner \
-  -o precision=0.00001 format=geojson out/map/islands_lt2km2.json
+  -filter-fields pc,a_m2 \
+  -o precision=0.0001 format=geojson out/map/islands_lt2km2.json
 
 # 表示用に軽くした形（境界は隣の県と共有したまま）
 $MS -i work/pref_full.shp \
