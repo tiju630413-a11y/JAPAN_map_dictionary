@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ちず ずかん</title>
-<meta name="claude:search" content="日本の47都道府県を地図とカードで、世界の196か国を国旗のカードで見る子ども向けの図鑑。地方（10地方）ごとの地図、となりの都道府県、収穫量1位の農作物、郷土料理百選、いちばん多い工業、面積・人口・県庁のある市を国の資料で確かめて載せている。地図をタップする「どこ？」、大きさをくらべる「どっち？」などのクイズと、うちの県の設定がある。国旗は外務省の国・地域の一覧（195か国と日本）と各国の基礎データの首都、日本の国旗は国旗及び国歌に関する法律の寸法で描いたもの。国旗クイズ「どれ？」「なあに？」もある。都道府県図鑑・国旗図鑑の絵本アプリ。">
+<meta name="claude:search" content="日本の47都道府県を地図とカードで、世界の196か国を国旗のカードで見る子ども向けの図鑑。地方（10地方）ごとの地図、となりの都道府県、収穫量1位の農作物、郷土料理百選、いちばん多い工業、面積・人口・県庁のある市を国の資料で確かめて載せている。地図をタップする「どこ？」、大きさをくらべる「どっち？」などのクイズと、うちの県の設定がある。国旗は外務省の国・地域の一覧（195か国と日本）と各国の基礎データの首都、日本の国旗は国旗及び国歌に関する法律の寸法で描いたもの。国旗クイズ「どれ？」「なあに？」もある。世界の国は、世界地図（Natural Earth の日本の立場の版）と国の形、世界の統計2026の面積・人口と農業生産量の1位、外務省の基礎データの言語・主要産業・通貨、キッズ外務省の世界のあいさつも載せ、広さ・人口くらべ、あいさつクイズ、国旗の色やもようで さがす機能がある。都道府県は特産果樹の収穫量1位も。都道府県図鑑・国旗図鑑・世界地図の絵本アプリ。">
 <meta name="theme-color" content="#0b4ea2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ちずずかん">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="icon" href="img/icon.webp" type="image/webp">
-<meta name="description" content="3さいの子どもが大人といっしょに見る、日本の都道府県と世界の国（国旗）の図鑑。形は国土数値情報（行政区域）、面積は国土地理院の面積調、人口は令和7年国勢調査、地方は家計調査の10地方、農作物は作物統計、郷土料理は農林水産省の郷土料理百選、工業は経済構造実態調査、世界の国は外務省「国・地域」と各国の基礎データ、国旗は Wikimedia Commons（日本は法律の寸法）で確かめたものだけを載せています。">
+<meta name="description" content="3さいの子どもが大人といっしょに見る、日本の都道府県と世界の国（国旗）の図鑑。形は国土数値情報（行政区域）、面積は国土地理院の面積調、人口は令和7年国勢調査、地方は家計調査の10地方、農作物は作物統計、郷土料理は農林水産省の郷土料理百選、工業は経済構造実態調査、世界の国は外務省「国・地域」と各国の基礎データ・キッズ外務省、面積・人口・農業生産量は総務省統計局「世界の統計2026」、世界地図は Natural Earth、国旗は Wikimedia Commons（日本は法律の寸法）で確かめたものだけを載せています。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -102,6 +102,7 @@ body.big .head{grid-template-columns:1fr}
 .facts .fi{font-size:26px;line-height:1.2;text-align:center}
 .facts small{display:block;color:var(--sub);font-size:13px;font-weight:700;line-height:1.4}
 .facts b{font-weight:900}
+.facts li>span:last-child{word-break:keep-all;overflow-wrap:anywhere}
 .nbs .row{gap:6px}
 .nbs .chip{min-height:46px;padding:0 14px;font-size:16px}
 .nbs p{margin:0;font-weight:700;color:var(--sub);font-size:15px}
@@ -192,7 +193,8 @@ body.big .bigx{display:grid;place-items:center;position:fixed;left:10px;top:10px
 .qo.ng{opacity:.3;animation:shake .45s}
 .qo:disabled{cursor:default}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
-.qmsg{font-size:clamp(22px,5.6vw,30px);font-weight:900;text-align:center;min-height:1.6em;margin:0}
+.qmsg{font-size:clamp(22px,5.6vw,30px);font-weight:900;text-align:center;min-height:1.6em;margin:0;word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+.qmsg rt{font-size:.45em}
 .qmsg.good{color:var(--go)}.qmsg.bad{color:var(--red)}
 .qfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .qstars{font-size:24px;font-weight:900;color:#ffb400;min-height:1.4em}
@@ -271,6 +273,51 @@ body.big .bigx{display:grid;place-items:center;position:fixed;left:10px;top:10px
 .gq{font-size:30px;font-weight:900;margin:0 0 8px}
 #ga{width:100%;font-size:26px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .gerr{color:var(--red);font-weight:900;margin:6px 0 0}
+/* ---- せかいちず・くにの かたち ---- */
+.w-asia{--rc:#ff8f80}.w-pacific{--rc:#5ec8c8}.w-n_america{--rc:#ffd34f}.w-latinamerica{--rc:#86cf73}.w-europe{--rc:#cf9be0}.w-middleeast{--rc:#ffae5c}.w-africa{--rc:#d6b38a}
+g[class*="w-"],svg [class*="w-"]{fill:var(--rc)}
+.wsea{fill:var(--sea)}
+#wmb .wl,.wmap .wl{fill:var(--land);stroke:var(--edge);stroke-width:.5px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.whi path,.whi circle{stroke:var(--edge);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;paint-order:stroke}
+.art svg.wmart{display:block;width:100%;height:min(40vh,320px)}
+body.big .art svg.wmart{height:52dvh}
+.art svg.wmart,.qo svg.wq,.nimg svg.wq{background:var(--sea)}
+.loc.wl{width:clamp(112px,32vw,156px)}
+.rdot{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--rc);margin-right:6px;border:1.5px solid var(--edge);flex:none}
+.wmap .wc{cursor:pointer}
+.wmap .wc path,.wmap .wc circle{stroke:var(--edge);stroke-width:.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round;paint-order:stroke}
+.wmap .wc.dim{fill:var(--land);cursor:default}
+.wmap .wc.tap{fill:#fff}
+.wmap .wc:hover,.wmap .wc:focus{filter:brightness(1.08)}
+.jmap.wmap svg{max-height:62dvh}
+.stats.c1{grid-template-columns:1fr;gap:6px}
+.stats.c1 .st{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:baseline;padding:6px 12px}
+.stats.c1 .st b{grid-row:span 2;min-width:5.4em}
+.stats.c1 .st span{white-space:normal;word-break:keep-all}
+.cmp b{font-weight:900}
+/* ---- いちらんの さがす ---- */
+.lfilt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px 2px 4px;align-items:center}
+.lfilt::-webkit-scrollbar{display:none}
+.lfl{flex:none;color:#fff;font-weight:900;font-size:15px;margin-right:2px}
+.fchip{flex:none;min-height:46px;padding:0 12px;gap:6px;font-size:15px;background:var(--card)}
+.fchip .sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--edge);flex:none}
+.fchip span{font-size:18px;line-height:1}
+.lfind{display:flex;gap:6px;align-items:center;margin:0 0 10px}
+.lfind input{flex:1 1 auto;font:inherit;font-size:16px;font-weight:700;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 12px}
+.lfind button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-weight:900;font-size:18px}
+.nohit{grid-column:1/-1;color:#fff;font-size:20px;font-weight:900;text-align:center;margin:20px 0}
+body.big .lfilt,body.big .lfind{display:none}
+/* ---- クイズ（せかい・あいさつ） ---- */
+.qrow{align-items:center}
+.qg{font-weight:900;color:var(--sub);font-size:14px;min-width:3.2em;text-align:right}
+.qwm .qo{aspect-ratio:2/1;max-width:520px}
+@media (max-width:560px){.qopts.qwm{--qc:1}}
+.nimg.qwm{aspect-ratio:2/1;width:min(100%,560px)}
+.qan .qo,.oo .qo.ofl{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch;background:var(--card);border:5px solid var(--line);padding:0 0 6px}
+.qan .qo .fimg,.oo .ofl .fimg{height:auto;aspect-ratio:3/2;background:var(--chip);padding:10%}
+.qan .on{font-size:clamp(15px,4.2vw,20px);font-weight:900;line-height:1.45;padding:4px 4px 0;word-break:keep-all;overflow-wrap:anywhere}
+.qan .on rt{font-size:.5em}
+.qorig{margin:-8px 0 0;text-align:center;color:var(--sub);font-size:17px;font-weight:700;overflow-wrap:anywhere}
 @media (max-width:640px){
  header{padding:10px 14px 0}
  header h1{font-size:28px}
@@ -302,6 +349,7 @@ body.big .bigx{display:grid;place-items:center;position:fixed;left:10px;top:10px
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="jm" viewBox="__JMVB__">__JMSYM__</symbol>
 <symbol id="jmm" viewBox="__JMMVB__">__JMMSYM__</symbol>
+<g id="wmb"></g>
 </defs></svg>
 <div class="groups" role="group" aria-label="なにを みる？" id="groups"></div>
 <div class="top" id="top">
@@ -326,6 +374,8 @@ body.big .bigx{display:grid;place-items:center;position:fixed;left:10px;top:10px
 <main class="listv" id="listv" aria-label="ずかんの いちらん">
 <p class="rhead" id="rhead" hidden></p>
 <div class="jmap" id="jmap"></div>
+<div class="lfilt" id="lfilt" role="group" aria-label="こっきの いろ・もようで さがす" hidden></div>
+<div class="lfind" id="lfind"><input id="lq" type="search" placeholder="なまえで さがす（おとなの かた）" aria-label="なまえで さがす" autocomplete="off" enterkeyhint="search"><button id="lqx" aria-label="さがすのを やめる" hidden>✕</button></div>
 <div class="grid" id="grid"></div>
 </main>
 <p class="empty" id="empty" hidden>まだ ないよ。カードの ☆ を おすと、ここに あつまるよ</p>
@@ -354,6 +404,7 @@ const MAP=__MAP__;
 const REG=__REG__;
 const C=__C__;
 const WR=__WR__;
+const WM=__WM__,WJA=__WJA__,WJP=__WJP__;
 const RG=Object.fromEntries(REG.map(r=>[r.k,r]));
 const PC=Object.fromEntries(P.map(p=>[p.c,p]));
 P.forEach(p=>{p.ty='p';p.key='ken:'+p.c});C.forEach(c=>{c.ty='c';c.key='kuni:'+c.s});
@@ -392,6 +443,7 @@ const TABS=[
  {k:'nani',t:'なあに？',ch:'👀'},
  {k:'doko',t:'どこ？',ch:'📍'},
  {k:'ooki',t:'どっち？',ch:'⚖️'},
+ {k:'aisatsu',t:'あいさつ',ch:'👋'},
  {k:'info',t:'おとなへ'}
 ];
 const ICO={};
@@ -410,14 +462,17 @@ const GROUPS=[
  {k:'nihon',t:'にほん',ico:JPICO,tabs:['ken',...REG.map(r=>r.k)]},
  {k:'sekai',t:'せかい',ico:FLAGICO,tabs:['sekai',...WR.map(r=>'w_'+r.k)]},
  {k:'fav',t:'すき',gi:'★',cls:'star',tabs:['fav']},
- {k:'quiz',t:'クイズ',gi:'？',tabs:['quiz','nani','doko','ooki']},
+ {k:'quiz',t:'クイズ',gi:'？',tabs:['quiz','nani','doko','ooki','aisatsu']},
  {k:'info',t:'おとなへ',gi:'i',cls:'inf',tabs:['info']}
 ];
-const GAME=['quiz','nani','doko','ooki'];
-const isMapTab=t=>t==='ken'||!!RG[t];
+const GAME=['quiz','nani','doko','ooki','aisatsu'];
+const isWTab=t=>t==='sekai'||!!wOf(t);
+const isMapTab=t=>t==='ken'||!!RG[t]||isWTab(t);
 const grpOf=k=>GROUPS.find(g=>g.tabs.includes(k))||GROUPS[0];
 const deck=$('deck'),listv=$('listv'),grid=$('grid'),jmapEl=$('jmap'),rheadEl=$('rhead'),tabsEl=$('tabs'),countEl=$('count'),groupsEl=$('groups'),emptyEl=$('empty'),quizEl=$('quiz');
 const APP=$('app'),adultEl=$('adult'),nav=$('nav'),prev=$('prev'),next=$('next'),viewsEl=$('views'),bigb=$('bigb'),bigx=$('bigx');
+const lfilt=$('lfilt'),lq=$('lq'),lqx=$('lqx');
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const setOpen=$('setopen'),setBody=$('setbody'),lockEl=$('lock'),soonEl=$('soon'),gateEl=$('gate');
 
 /* ---- かたちの え ---- */
@@ -440,6 +495,7 @@ const ART=['main','all'];
 function factsHTML(p){
   const li=[];
   if(p.cr&&p.cr.length){const s=p.cr.slice(0,3);li.push(`<li><span class="fi" aria-hidden="true">${s[0].e}</span><span>にほんで いちばん たくさん とれる：<b>${s.map(x=>x.t).join('、')}</b>${p.cr.length>3?' など':''}</span></li>`)}
+  if(p.kj&&p.kj.length){const s=p.kj.slice(0,3);li.push(`<li><span class="fi" aria-hidden="true">${s[0].e}</span><span>とくさんの くだもので にほんいち：<b>${s.map(x=>x.t).join('、')}</b>${p.kj.length>3?' など':''}</span></li>`)}
   if(p.fd&&p.fd.length)li.push(`<li><span class="fi" aria-hidden="true">🍲</span><span>むかしからの りょうり：<b>${p.fd.map(x=>rb(x.h)).join('、')}</b></span></li>`);
   if(p.ind)li.push(`<li><span class="fi" aria-hidden="true">🏭</span><span>こうじょうで いちばん おおく つくる もの：<b>${p.ind.t}</b></span></li>`);
   return li.length?`<section class="facts" aria-label="ゆうめいな もの"><h3>ゆうめいな もの</h3><ul>${li.join('')}</ul></section>`:'';
@@ -457,22 +513,136 @@ function flagCredit(c){
   if(f.law)return `「国旗及び国歌に関する法律」（${f.law}）の別記第一の寸法どおりに作成者が描いた（縦は横の3分の2、日章の直径は縦の5分の3、日章の中心は旗の中心、地は白色、日章は紅色）。法律は色の数値を定めていないので、紅色は #BC002D で描いた`;
   return `Wikimedia Commons「<a href="${f.u}" target="_blank" rel="noopener">${f.t}</a>」（${f.lu?`<a href="${f.lu}" target="_blank" rel="noopener">${f.l}</a>`:f.l}、作者：${f.a}、${f.ts} の版${f.cr?`。${f.cr}`:''}）。SVG を作成者が WebP に変換した`;
 }
-function cCardHTML(c){
-  const R=WRK[c.r],cd=c.s==='japan';
-  return `<article class="card" data-k="${c.key}"><div class="art fl">${flagIMG(c,true)}</div>
+/* ---- せかいちず ---- */
+const WU=1/WM.Q,WFULL=[0,0,WM.W,WM.H],WCOL=s=>'w-'+CS[s].r,wbx=s=>WM.box[s];
+const vbU=b=>b.map(v=>Math.round(v*WU)).join(' ');
+const wctr=s=>{const b=wbx(s);return [(b[0]+b[2]/2)*WU,(b[1]+b[3]/2)*WU]};
+$('wmb').innerHTML=`<path class="wl" d="${WM.gray}"/><path class="wl" d="${WM.und}"/><path class="wl" d="${C.map(c=>WM.m[c.s]).join('')}"/>`;
+function wzoom(s,asp){
+  const b=wbx(s),cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;
+  let w=Math.max(b[2]*2.6,190),h=Math.max(b[3]*2.6,w/asp);w=Math.max(w,h*asp);
+  if(w>WM.W){w=WM.W;h=w/asp}if(h>WM.H){h=WM.H;w=Math.min(WM.W,h*asp)}
+  return [Math.min(Math.max(cx-w/2,0),WM.W-w),Math.min(Math.max(cy-h/2,0),WM.H-h),w,h];
+}
+const wrb={};
+function wregBox(r){
+  if(wrb[r])return wrb[r];
+  const bs=C.filter(c=>c.r===r&&!(r==='europe'&&c.s==='russia')).map(c=>wbx(c.s));
+  let x0=Math.min(...bs.map(b=>b[0])),y0=Math.min(...bs.map(b=>b[1])),x1=Math.max(...bs.map(b=>b[0]+b[2])),y1=Math.max(...bs.map(b=>b[1]+b[3]));
+  const px=(x1-x0)*0.05+6,py=(y1-y0)*0.05+6;x0-=px;x1+=px;y0-=py;y1+=py;
+  let w=x1-x0,h=y1-y0;
+  if(w/h>2.3){const n=w/2.3;y0-=(n-h)/2;h=n}else if(w/h<1.1){const n=h*1.1;x0-=(n-w)/2;w=n}
+  w=Math.min(w,WM.W);h=Math.min(h,WM.H);
+  return wrb[r]=[Math.min(Math.max(x0,0),WM.W-w),Math.min(Math.max(y0,0),WM.H-h),w,h];
+}
+function wdot(s,vb){const [x,y]=wctr(s);return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(Math.max(vb[2]*0.008,0.9)*WU).toFixed(1)}"/>`}
+function wring(s,vb,k){const b=wbx(s),m=Math.max(b[2],b[3]);if(m>vb[2]*k)return '';const [x,y]=wctr(s),r=Math.max(m*0.75,vb[2]*0.035)*WU;return `<circle class="ring" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}"/>`}
+const tiny=(s,vb)=>!WM.m[s]||Math.max(wbx(s)[2],wbx(s)[3])<vb[2]*0.006;
+/* 1つの くにに いろを つけた せかいちず */
+function whiSVG(c,vb,cls,k){
+  const s=c.s,d=WM.m[s];
+  return `<svg${cls?` class="${cls}"`:''} viewBox="${vbU(vb)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="wsea" x="-9e5" y="-9e5" width="2e6" height="2e6"/><use href="#wmb"/><g class="whi ${WCOL(s)}">${d?`<path d="${d}"/>`:''}${tiny(s,vb)?wdot(s,vb):''}</g>${wring(s,vb,k)}</svg>`;
+}
+/* いちらんの せかいちず（タップで カード） */
+function wmapSVG(o){
+  const vb=o.vb||WFULL,r=o.rg;
+  const g=C.map(c=>{const s=c.s,dim=(r&&c.r!==r)||(o.hit&&!o.hit.has(s)),d=WM.m[s];
+    return `<g class="wc ${WCOL(s)}${dim?' dim':''}" data-s="${s}"${dim?' aria-hidden="true"':` role="button" tabindex="0" aria-label="${c.np}"`}>${d?`<path d="${d}"/>`:''}${!dim&&tiny(s,vb)?wdot(s,vb):''}</g>`}).join('');
+  return `<svg viewBox="${vbU(vb)}" role="group" aria-label="${r?WRK[r].r+'の ちず':'せかいの ちず'}"><rect class="wsea" x="-9e5" y="-9e5" width="2e6" height="2e6"/><path class="wl" d="${WM.gray}"/><path class="wl" d="${WM.und}"/>${g}</svg>`;
+}
+function wshapeSVG(c,cls,label){
+  const v=WM.sh[c.s],r=Math.max(v.vb[2],v.vb[3])*0.012;
+  return `<svg class="${cls||'shape'}" viewBox="${v.vb.join(' ')}" preserveAspectRatio="xMidYMid meet"${label?` role="img" aria-label="${label}"`:' aria-hidden="true"'}><g class="${WCOL(c.s)}"><path d="${v.d}"/>${dotsSVG(v.dots,r,'')}</g></svg>`;
+}
+/* ---- くにの カード ---- */
+const CART=c=>['flag',...(WM.sh[c.s]?['shape']:[]),'map'];
+const CARTN={flag:'こっき',shape:'かたち',map:'ちず'};
+const cArt=(c,m)=>m==='flag'?flagIMG(c,true):m==='shape'?wshapeSVG(c,'shape',`${c.np}の かたち`):whiSVG(c,wzoom(c.s,1.25),'wmart',0.06);
+/* 大きな数を「おく・まん」で（sig けたに まるめる） */
+const kb=(n,sig=3)=>{n=Math.round(n);if(n>=1000){const q=Math.pow(10,Math.floor(Math.log10(n))-sig+1);n=Math.round(n/q)*q}const o=Math.floor(n/1e8),m=Math.floor(n%1e8/1e4),u=n%1e4;return (o?o+'おく':'')+(m?m+'まん':'')+(u||(!o&&!m)?u:'')};
+const popK=c=>c.wp?`やく ${kb(c.wp)} にん`:'500にん より すくない';
+const rat=(r,big,small)=>r>=1.5?`やく ${r<2?Math.round(r*10)/10:kb(r,2)}ばい`:r>=1.25?`すこし ${big}`:r>=0.8?'だいたい おなじ':r>=0.67?`すこし ${small}`:`やく ${kb(1/r,2)}ぶんの1`;
+function wcmpHTML(c){
+  if(c.s==='japan')return '';
+  return `<p class="cmp">にっぽんと くらべると<br>ひろさ：<b>${rat(c.wa/WJA,'ひろい','せまい')}</b>${c.wp?`<br>ひとの かず：<b>${rat(c.wp/WJP,'おおい','すくない')}</b>`:''}</p>`;
+}
+const fli=(e,h)=>`<li><span class="fi" aria-hidden="true">${e}</span><span>${h}</span></li>`;
+const SUPK={area:['🌍','せかいで いちばん ひろい くに'],pop:['👥','せかいで いちばん ひとが おおい くに'],small:['🔎','せかいで いちばん ちいさい くに'],fewest:['🔎','せかいで いちばん ひとが すくない くに']};
+const kidK=s=>s.split(/\s*(?:または|\s\/\s)\s*/)[0].split('（')[0].trim();
+function cFactsHTML(c){
+  const li=[],L=c.lang,T=c.top||[],tp=T.filter(t=>!t.an),ta=T.filter(t=>t.an);
+  (c.sup||[]).forEach(k=>li.push(fli(SUPK[k][0],`<b>${SUPK[k][1]}</b>`)));
+  if(tp.length)li.push(fli(tp[0].e,`せかいで いちばん たくさん とれる：<b>${tp.slice(0,3).map(t=>t.t).join('、')}</b>${tp.length>3?' など':''}`));
+  if(ta.length)li.push(fli(ta[0].e,`せかいで いちばん たくさん かって いる どうぶつ：<b>${ta.slice(0,3).map(t=>t.t).join('、')}</b>${ta.length>3?' など':''}`));
+  if(L)li.push(fli('🗣️',`ことば：<b>${rb(L.k)}</b>${L.more?' など':''}`));
+  if(L&&L.hi)li.push(fli('👋',`こんにちは は「<b>${esc(kidK(L.hi.h[1]))}</b>」<br>ありがとう は「<b>${esc(kidK(L.hi.t[1]))}</b>」`));
+  if(c.ind&&c.ind.length)li.push(fli('🏭',`おもな さんぎょう：<b>${c.ind.map(x=>rb(x.k.replace(/（[^）]*）/g,''))).join('、')}</b>`));
+  if(c.cur)li.push(fli('💰',`おかね：<b>${rb(c.cur.k)}</b>`));
+  return li.length?`<section class="facts" aria-label="くにの とくちょう"><h3>くにの とくちょう</h3><ul>${li.join('')}</ul></section>`:'';
+}
+const SUPT={area:'面積が いちばん大きい',pop:'推計人口が いちばん多い',small:'面積が いちばん小さい',fewest:'推計人口が いちばん少ない'};
+const FTJ={red:'赤',blue:'青',white:'白',green:'緑',yellow:'黄',black:'黒',sun:'太陽',moon:'月',star:'星',cross:'十字',animal:'動物・鳥'};
+const SEK='総務省統計局「世界の統計2026」';
+/* 基礎データの欄の文（作成者の注「(…の欄)」などを ことばに なおす） */
+function kfld(kd,lab,t,nt){
+  const e2=x=>esc(x).replace(/。\s*$/,'');
+  const m=String(t).match(/^\(([^)]*)\)([\s\S]*)$/);
+  if(!m)return `${kd}の「${lab}」の欄${nt||''}：${e2(t)}`;
+  const a=m[1],rest=m[2];let q;
+  if((q=a.match(/^(.+)の欄なし。(.+)$/)))return `${kd}には「${q[1]}」の欄がない（${e2(q[2])}）`;
+  if((q=a.match(/^(.+)の欄なし$/)))return `${kd}には「${q[1]}」の欄がない`;
+  if((q=a.match(/^(.+)の欄$/)))return `${kd}の「${q[1]}」の欄：${e2(rest)}`;
+  if(a==='冒頭の一文')return `${kd}の「${lab}」の欄の はじめの一文：${e2(rest)}`;
+  if((q=a.match(/^(.+)の最初の文$/)))return `${kd}の「${q[1]}」の欄の はじめの文：${e2(rest)}`;
+  return `${kd}の「${lab}」の欄：${e2(t)}`;
+}
+function cAdult(c){
+  const jp=c.s==='japan',kd=`外務省「${esc(c.short)}基礎データ」`,L=c.lang,T=c.top||[],ad=[];
+  ad.push(['ひろさ',c.was==='mofa'?`${fmt(c.wa)} km²（${kd}の「面積」の欄：${esc(c.xt['面積'])}。${SEK}の表2-4 には この国の面積の値がない）。196か国の中で ${c.war} 番目（作成者が並べた）`
+    :`${fmt(c.wa)} km²。${SEK}表2-4「人口・面積」の面積（2024年。内水面をふくむ全面積で、極地と居住不可能な島を除く＝同表の解説）${jp?'。日本の面積は国土交通省国土地理院「全国都道府県市区町村別面積調」による（同表の注c）':''}${c.an2?`。この国の面積には同表の注「${c.an2}」がついている`:''}。196か国の中で ${c.war} 番目（作成者が並べた。同じ値は同じ順位）`]);
+  ad.push(['ひとの かず',(c.wps==='mofa'?`${kd}の「人口」の欄：${esc(c.xt['人口'])}（${SEK}の表2-4 には この国が載っていない）`
+    :`${c.wp?fmt(c.wp/1000)+' 千人':'0 千人（千人の単位で 0。500人より少ない）'}。${SEK}表2-4 の推計人口（2024年${jp?'。日本は総務省統計局「人口推計」による＝同表の注c':'7月1日現在＝同表の解説'}）`)
+    +`。196か国の中で ${c.wpr} 番目（作成者が並べた）。子ども向けの「やく」は作成者が上から3けたに まるめたもの${jp?'':'。「にっぽんと くらべると」は、作成者が日本の値（面積 '+fmt(WJA)+' km²、推計人口 '+fmt(WJP/1000)+' 千人）で割ったもの'}`]);
+  if(c.sup||T.length){
+    const pr=(c.sup||[]).map(k=>`${SEK}表2-4 の国・地域の中で${SUPT[k]}`);
+    T.forEach(t=>pr.push(`「${esc(t.item)}」が1位（${fmt(t.v)}。2位は${esc(t.n2)}の ${fmt(t.v2)}。単位は ${esc(t.u)}）`));
+    ad.push(['せかいで いちばん',pr.join('。')+(T.length?`。生産量・飼養数は${SEK}表4-3「農業生産量（2023年）」（FAO の値。国際機関から報告された推計値の場合もある＝同表の解説）。1位が2位より多い品目だけ。子ども向けの名前は作成者が言いかえたもの`:'')]);
+  }
+  if(L){
+    ad.push(['ことば',`${kfld(kd,'言語',c.kt[0])}。子ども向けの行は、はじめに書かれた言語（ふりがなは常用漢字表の音訓で確かめた）${L.more?'。ほかの言語も書かれているので「など」をつけた':''}`]);
+    if(L.hi){const h=L.hi;ad.push(['あいさつ',`キッズ外務省「世界のあいさつ」の「${esc(h.l)}」：こんにちは＝${esc(h.h[0])}（${esc(h.h[1])}）${h.h[2]?'。'+esc(h.h[2].replace(/。$/,'')):''}、ありがとう＝${esc(h.t[0])}（${esc(h.t[1])}）${h.note?'。'+esc(h.note.replace(/。$/,'')):''}。子ども向けの行は、カタカナの はじめの言い方だけ（「または」「／」の前、かっこの前まで）`])}
+  }
+  if(c.kt){
+    ad.push(['おもな さんぎょう',`${kfld(kd,'主要産業',c.kt[1],'（はじめの1行）')}。`+(c.ind&&c.ind.length?'子ども向けの行は、その中の言葉を作成者が3つまで えらんだもの（数字や割合、かっこの中は出さない。ふりがなは常用漢字表の音訓で確かめた）':'子ども向けの行には出していない（産業の言葉を取り出せない書き方のため）')]);
+    ad.push(['おかね',`${kfld(kd,'通貨',c.kt[2])}。`+(c.cur?'子ども向けの行は、通貨の名前だけ':'子ども向けの行には出していない（欄がない、または読みを常用漢字表で確かめられない）')]);
+  }
+  if(jp)ad.push(['おかね','「通貨の単位及び貨幣の発行等に関する法律」（昭和62年法律第42号）第2条第1項「通貨の額面価格の単位は円とし」。日本には外務省の「基礎データ」がないので、ことば・さんぎょうは載せていない']);
+  const sh=WM.sh[c.s];
+  ad.push(['かたち・ちず',(jp?'「国土数値情報（行政区域データ）」（国土交通省）を加工して作成':'Natural Earth（日本の立場の版 ne_10m_admin_0_countries_jpn。パブリックドメイン）を加工して作成')+(sh?`。「かたち」は、いちばん大きい部分と その近くの部分を、線を簡略化して描いた${c.om?`（はなれた島など ${c.om} か所は描いていない）`:''}。小さくて形が見えない島は丸い点（海岸のすぐ近くの小さな島は描いていない）${jp?'。都道府県の形を つなげて描いた':''}`:'。とても小さい国なので「かたち」の絵は出していない')+'。「ちず」は世界地図（東経150度を中心にした イコール・アース図法）で この国に色をつけたもの。小さい国は赤い輪で示す。色は地域ごと']);
+  ad.push(['こっきの いろ',`キッズ外務省「世界の国旗」の一覧で「色をえらぼう」「シンボルをえらぼう」を えらんだとき、この国の旗が出た分類：${c.ft.map(k=>FTJ[k]).join('、')||'なし'}（作成者が しぼりこんで書き写した。いちらんの「こっきで さがす」に使う）`]);
+  return ad.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+function cCardHTML(c,vi){
+  const R=WRK[c.r],cd=c.s==='japan',ms=CART(c);vi=((vi||0)%ms.length+ms.length)%ms.length;const m=ms[vi];
+  return `<article class="card" data-k="${c.key}"><button class="art${m==='flag'?' fl':''}" data-act="next" aria-label="ちがう えで みる">${cArt(c,m)}<span class="hint">タップで かわる ${vi+1}/${ms.length}</span></button>
+<div class="row" role="group" aria-label="みる もの">${ms.map((x,j)=>`<button class="chip" data-act="v" data-j="${j}" aria-pressed="${j===vi}">${CARTN[x]}</button>`).join('')}</div>
 <div class="head"><div><p class="kind">せかいの くに</p>
-<h2 class="name">${wb(rb(c.n))}</h2><p class="tags"><span class="rgp">${R.r}</span></p></div></div>
+<h2 class="name">${wb(rb(c.n))}</h2><p class="tags"><span class="rgp"><i class="rdot ${WCOL(c.s)}" aria-hidden="true"></i>${R.r}</span></p></div><span class="loc wl" aria-hidden="true">${whiSVG(c,WFULL,'',0.05)}</span></div>
 <p class="kid">${kidC(c)}</p>
+<div class="stats c1"><div class="st"><b>ひろさ</b><span>${fmt(c.wa)}${c.was==='mofa'?'＊':''} km²</span><small>196の くにで ${c.war}ばんめ</small></div><div class="st"><b>ひとの かず</b><span>${popK(c)}${c.wps==='mofa'?'＊':''}</span><small>196の くにで ${c.wpr}ばんめ</small></div></div>
+${wcmpHTML(c)}
+${cFactsHTML(c)}
 <details><summary>おとなの かたへ（こんきょ）</summary><dl>
 <dt>なまえ</dt><dd>${cd?'日本':`${c.short}（外務省「国・地域」の表記）`}。正式な国名：${c.kpn}（キッズ外務省「世界の国々」）。英語：${c.en}</dd>
 <dt>ちいき</dt><dd>${R.n}（外務省「国・地域」の地域別のページ${cd?'。日本はキッズ外務省の地域の選択による':''}）</dd>
 <dt>しゅと</dt><dd>${cd?'東京（キッズ外務省「世界の国々」の表）':`${c.capfull}（外務省「${c.short}基礎データ」、ページの日付 ${c.capdt}）`}${c.kdiff?`。キッズ外務省の表では「${c.kdiff}」`:''}${c.nt?'。'+c.nt:''}</dd>
+${cAdult(c)}
 <dt>こっき</dt><dd>${flagCredit(c)}</dd>
 <dt>ふりがな</dt><dd>${c.rs}</dd>
 </dl></details></article>`;
 }
 function cardHTML(p,vi){
-  if(p.ty==='c')return cCardHTML(p);
+  if(p.ty==='c')return cCardHTML(p,vi);
   const two=!!p.a, v=vi&&two?p.a:p.m, nm=p.n, R=RG[p.rg];
   const art=shapeSVG(p,v,'shape',`${nm}の かたち`);
   const artEl=two?`<button class="art" data-act="next" aria-label="ちがう ひろさで みる">${art}<span class="hint">タップで かわる ${vi+1}/2</span></button>`:`<div class="art">${art}</div>`;
@@ -504,7 +674,7 @@ const FULL=[0,0,MAP.W,MAP.H];
 function mapSVG(o){
   const vb=o.vb||FULL, zoom=!!o.vb, r=MAP.W*0.0055*Math.min(1,vb[2]/MAP.W*2);
   const h=o.quiz?null:homeP();
-  const pf=P.map(p=>{const dim=!!o.rg&&p.rg!==o.rg;return `<g class="pf${dim?' dim':''}${h&&h.c===p.c?' home':''}" data-c="${p.c}"${dim?' aria-hidden="true"':` role="button" tabindex="0" aria-label="${p.n}"`}><path class="f${p.col}" d="${p.map}"/>${p.md.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" class="f${p.col}"/>`).join('')}</g>`}).join('');
+  const pf=P.map(p=>{const dim=(!!o.rg&&p.rg!==o.rg)||(!!o.hit&&!o.hit.has(p.c));return `<g class="pf${dim?' dim':''}${h&&h.c===p.c?' home':''}" data-c="${p.c}"${dim?' aria-hidden="true"':` role="button" tabindex="0" aria-label="${p.n}"`}><path class="f${p.col}" d="${p.map}"/>${p.md.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" class="f${p.col}"/>`).join('')}</g>`}).join('');
   const fr=zoom?'':MAP.frames.map(f=>`<rect class="frm" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"/><text class="fl" x="${f.tx}" y="${f.ty}" text-anchor="${f.ta}">${f.label}</text>`).join('');
   const fs=vb[2]*0.046,L=o.labels&&zoom&&o.rg&&RG[o.rg].pcs.length>1?RG[o.rg].lab:null;
   const lab=L?P.filter(p=>p.rg===o.rg).map(p=>{const l=L[p.c];return `<text class="pl" x="${l[0]}" y="${l[1]}" style="font-size:${l[2]}px">${sk(p)}</text>`}).join(''):'';
@@ -555,10 +725,24 @@ tick();
 adultEl.querySelector('.atoc').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const t=document.getElementById(b.dataset.a);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 
 /* ---- ようす ---- */
-const state={tab:'ken',i:0,view:'list',v:{},last:{},big:false};
+const state={tab:'ken',i:0,view:'list',v:{},last:{},big:false,ff:'',q:''};
 let cards=[];
-const listFor=t=>t==='fav'?favs.map(k=>ITEM[k]).filter(Boolean):RG[t]?P.filter(p=>p.rg===t):t==='sekai'?C:wOf(t)?C.filter(c=>c.r===wOf(t).k):P;
+const vkey=o=>o.ty==='c'?o.key:o.c;
+const baseFor=t=>t==='fav'?favs.map(k=>ITEM[k]).filter(Boolean):RG[t]?P.filter(p=>p.rg===t):t==='sekai'?C:wOf(t)?C.filter(c=>c.r===wOf(t).k):P;
+const kana=s=>s.replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+const qnorm=s=>kana(String(s||'').normalize('NFKC').toLowerCase()).replace(/[\s・･·\-ー（）()「」]/g,'');
+const SK=new Map();
+const skey=o=>{let k=SK.get(o);if(k==null){k=qnorm(o.ty==='c'?[o.np,o.kpn,o.short,o.en,o.cap?plain(o.cap):''].join('|'):[o.n,o.k,o.capk||''].join('|'));SK.set(o,k)}return k};
+function listFor(t){
+  let L=baseFor(t);
+  if(isWTab(t)&&state.ff)L=L.filter(c=>c.ft.includes(state.ff));
+  const q=qnorm(state.q);if(q)L=L.filter(o=>skey(o).includes(q));
+  return L;
+}
 const list=()=>listFor(state.tab);
+function clearFind(){state.q='';state.ff='';lq.value='';lqx.hidden=true}
+const FT=[['red','あか','#e0262f'],['blue','あお','#1e5bd8'],['white','しろ','#ffffff'],['green','みどり','#1f9e48'],['yellow','きいろ','#ffd21a'],['black','くろ','#1b1b1b'],['sun','たいよう','☀️'],['moon','つき','🌙'],['star','ほし','⭐'],['cross','じゅうじ','✚'],['animal','どうぶつ・とり','🦅']];
+const filtHTML=()=>`<span class="lfl">こっきで さがす</span>`+FT.map(([k,t,v])=>`<button class="chip fchip" data-ff="${k}" aria-pressed="${state.ff===k}">${v[0]==='#'?`<i class="sw" style="background:${v}" aria-hidden="true"></i>`:`<span aria-hidden="true">${v}</span>`}${t}</button>`).join('');
 
 function renderNav(){
   const g=grpOf(state.tab);
@@ -575,7 +759,7 @@ function decorate(card){
 }
 function setFavBtn(b,on){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'すきから はずす':'すきに いれる')}
 function renderDeck(){
-  deck.innerHTML=list().map(p=>cardHTML(p,state.v[p.c]||0)).join('');
+  deck.innerHTML=list().map(p=>cardHTML(p,state.v[vkey(p)]||0)).join('');
   seen.disconnect();
   cards=[...deck.querySelectorAll('.card')];
   cards.forEach(c=>{decorate(c);seen.observe(c)});
@@ -587,25 +771,31 @@ function tileHTML(p,i){
 }
 let mapKey='';
 function renderList(){
-  const t=state.tab,R=RG[t],WW=wOf(t),L=list(),isMap=isMapTab(t);
-  jmapEl.hidden=!isMap;rheadEl.hidden=!R&&!WW&&t!=='sekai';
-  if(R)rheadEl.innerHTML=`${rb(rname(R))}ちほう<small>${L.length}つの ${L.every(p=>p.t==='県')?'けん':'とどうふけん'}</small>`;
-  else if(WW||t==='sekai')rheadEl.innerHTML=WW?`${WW.r}<small>${L.length}の くに</small>`:`せかいの くに<small>ぜんぶで ${L.length}</small>`;
-  const key=t+'|'+home;
-  if(isMap&&mapKey!==key){jmapEl.innerHTML=mapSVG({vb:R&&R.vb,rg:R&&R.k,labels:!!R})+'<p>ちずの とどうふけんを タップすると、カードが ひらくよ</p>';mapKey=key}
-  grid.innerHTML=L.map(tileHTML).join('');
+  const t=state.tab,R=RG[t],WW=wOf(t),W=isWTab(t),L=list(),isMap=isMapTab(t),fil=!!qnorm(state.q)||(W&&!!state.ff);
+  jmapEl.hidden=!isMap;rheadEl.hidden=!R&&!W;jmapEl.classList.toggle('wmap',W);
+  if(R)rheadEl.innerHTML=`${rb(rname(R))}ちほう<small>${L.length}つの ${baseFor(t).every(p=>p.t==='県')?'けん':'とどうふけん'}</small>`;
+  else if(W)rheadEl.innerHTML=WW?`${WW.r}<small>${L.length}の くに</small>`:`せかいの くに<small>${fil?'':'ぜんぶで '}${L.length}</small>`;
+  lfilt.hidden=!W;if(W){lfilt.innerHTML=filtHTML();if(lfilt.dataset.t!==t){lfilt.scrollLeft=0;lfilt.dataset.t=t}}
+  const key=[t,home,W?state.ff:'',qnorm(state.q)].join('|');
+  if(isMap&&mapKey!==key){
+    const hit=fil?new Set(L.map(o=>o.ty==='c'?o.s:o.c)):null;
+    jmapEl.innerHTML=W?wmapSVG({vb:WW&&wregBox(WW.k),rg:WW&&WW.k,hit})+'<p>ちずの くにを タップすると、カードが ひらくよ</p>'
+      :mapSVG({vb:R&&R.vb,rg:R&&R.k,labels:!!R,hit})+'<p>ちずの とどうふけんを タップすると、カードが ひらくよ</p>';
+    mapKey=key;
+  }
+  grid.innerHTML=L.length?L.map(tileHTML).join(''):'<p class="nohit">みつからないよ</p>';
 }
 function render(){
   renderNav();
   const quiz=GAME.includes(state.tab),info=state.tab==='info',other=quiz||info;
   viewsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view?'true':'false'));
-  const isList=state.view==='list',n=other?0:list().length,none=!other&&n===0;
+  const isList=state.view==='list',n=other?0:baseFor(state.tab).length,none=!other&&n===0;
   $('bar').hidden=other;
   quizEl.hidden=!quiz;emptyEl.hidden=!none;adultEl.hidden=!info;
   deck.hidden=other||isList||none;nav.hidden=other||isList||none;listv.hidden=other||!isList||none;
   if(!info){setBody.hidden=true;setOpen.hidden=false}
   if(info){setBig(false);return}
-  if(quiz){setBig(false);({quiz:renderQuiz,nani:renderNani,doko:renderDoko,ooki:renderOoki})[state.tab]();return}
+  if(quiz){setBig(false);({quiz:renderQuiz,nani:renderNani,doko:renderDoko,ooki:renderOoki,aisatsu:renderAisatsu})[state.tab]();return}
   if(isList)renderList();else renderDeck();
   upd();
 }
@@ -638,6 +828,7 @@ function applyH(h){
 addEventListener('popstate',e=>{const h=e.state&&e.state.cz?e.state:parseHash();if(h)applyH(h)});
 function setTab(k,i=0){
   if(!TABS.some(t=>t.k===k))k='ken';
+  if(grpOf(k).k!==grpOf(state.tab).k)clearFind();
   saveH();
   state.tab=k;state.i=0;state.last[grpOf(k).k]=k;render();
   APP.scrollTo({top:0,behavior:'auto'});
@@ -648,6 +839,7 @@ function setView(view,i,tab){
   saveH();
   if(tab){state.tab=tab;state.last[grpOf(tab).k]=tab}
   state.view=view==='card'?'card':'list';
+  if(state.view==='card'&&!GAME.includes(state.tab)&&state.tab!=='info'&&!list().length)clearFind();
   if(state.view==='list')setBig(false);
   render();
   if(state.view==='card'){const j=Number.isInteger(i)?i:state.i;state.i=Math.max(0,Math.min(cards.length-1,j));APP.scrollTo({top:0,behavior:'auto'});requestAnimationFrame(()=>go(state.i,false))}
@@ -665,8 +857,9 @@ function setBig(on){
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state.big)setBig(false)});
 function swapArt(card,j){
-  const p=P.find(x=>x.c===card.dataset.id);if(!p||!p.a)return;
-  j=(j+2)%2;state.v[p.c]=j;
+  const p=ITEM[card.dataset.k];if(!p)return;
+  const nn=p.ty==='c'?CART(p).length:(p.a?2:1);if(nn<2)return;
+  j=((j%nn)+nn)%nn;state.v[vkey(p)]=j;
   const n=document.createElement('div');n.innerHTML=cardHTML(p,j);
   const fresh=n.firstElementChild;fresh.querySelector('details').open=card.querySelector('details').open;
   seen.unobserve(card);card.replaceWith(fresh);cards[cards.indexOf(card)]=fresh;decorate(fresh);seen.observe(fresh);
@@ -678,7 +871,7 @@ deck.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const card=b.closest('.card'),act=b.dataset.act;
   if(act==='v'){const f=swapArt(card,+b.dataset.j);f&&f.querySelector(`.chip[data-j="${b.dataset.j}"]`).focus()}
-  else if(act==='next'){const f=swapArt(card,(state.v[card.dataset.id]||0)+1);f&&f.querySelector('.art').focus()}
+  else if(act==='next'){const o=ITEM[card.dataset.k];const f=o&&swapArt(card,(state.v[vkey(o)]||0)+1);f&&f.querySelector('.art').focus()}
   else if(act==='nb')openPref(b.dataset.c);
 });
 grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)setView('card',+t.dataset.i)});
@@ -688,8 +881,19 @@ function openPref(c){
   if(i<0)return;
   setView('card',i,tab);
 }
-jmapEl.addEventListener('click',e=>{const g=e.target.closest('.pf');if(!g||g.classList.contains('dim'))return;g.classList.add('tap');setTimeout(()=>{g.classList.remove('tap');openPref(g.dataset.c)},140)});
-jmapEl.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.pf');if(!g||g.classList.contains('dim'))return;e.preventDefault();openPref(g.dataset.c)});
+function openKuni(s){
+  let i=list().findIndex(c=>c.s===s),tab=null;
+  if(i<0||GAME.includes(state.tab)||state.tab==='info'){tab='sekai';state.ff='';i=C.findIndex(c=>c.s===s)}
+  if(i<0)return;
+  setView('card',i,tab);
+}
+const openAny=g=>g.dataset.s?openKuni(g.dataset.s):openPref(g.dataset.c);
+jmapEl.addEventListener('click',e=>{const g=e.target.closest('.pf,.wc');if(!g||g.classList.contains('dim'))return;g.classList.add('tap');setTimeout(()=>{g.classList.remove('tap');openAny(g)},140)});
+jmapEl.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.pf,.wc');if(!g||g.classList.contains('dim'))return;e.preventDefault();openAny(g)});
+lq.addEventListener('input',()=>{state.q=lq.value;lqx.hidden=!lq.value;renderList()});
+lq.addEventListener('keydown',e=>{if(e.key==='Enter')lq.blur()});
+lqx.addEventListener('click',()=>{lq.value='';state.q='';lqx.hidden=true;renderList();lq.focus()});
+lfilt.addEventListener('click',e=>{const b=e.target.closest('[data-ff]');if(!b)return;const k=b.dataset.ff,sl=lfilt.scrollLeft;state.ff=state.ff===k?'':k;renderList();lfilt.scrollLeft=sl;const nb=lfilt.querySelector(`[data-ff="${k}"]`);nb&&nb.focus({preventScroll:true})});
 viewsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.view!==state.view)setView(b.dataset.view)});
 groupsEl.addEventListener('click',e=>{const b=e.target.closest('.grp');if(!b)return;const g=GROUPS.find(x=>x.k===b.dataset.g);const k=state.last[g.k]||g.tabs[0];if(k!==state.tab)setTab(k);else if(GAME.includes(k))render()});
 tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&b.dataset.k!==state.tab)setTab(b.dataset.k)});
@@ -708,9 +912,13 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&state.big){setBig(false);ret
 const seen=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){const i=cards.indexOf(e.target);if(i>=0){state.i=i;upd()}}})},{root:deck,threshold:[.6]});
 
 /* ---- クイズ「〇〇は どれ？」 ---- */
-const QCATS=[{k:'shape',t:'かたち'},{k:'map',t:'ちず'},{k:'flag',t:'こっき'}];
-const qPic=(cat,p)=>cat==='flag'?flagIMG(p):cat==='map'?mapQuizSVG(p):tileSVG(p);
-const qPool=cat=>cat==='flag'?C:P;
+const QCATS=[{k:'shape',t:'かたち',g:'にほん'},{k:'map',t:'ちず',g:'にほん'},{k:'flag',t:'こっき',g:'せかい'},{k:'wshape',t:'かたち',g:'せかい'},{k:'wmap',t:'ちず',g:'せかい'}];
+const CSH=C.filter(c=>WM.sh[c.s]);
+const qPic=(cat,p)=>cat==='flag'?flagIMG(p):cat==='map'?mapQuizSVG(p):cat==='wshape'?wshapeSVG(p):cat==='wmap'?whiSVG(p,WFULL,'wq',0.06):tileSVG(p);
+const qPool=cat=>cat==='flag'||cat==='wmap'?C:cat==='wshape'?CSH:P;
+const qPK=cat=>cat==='flag'||cat==='wmap'?'C':cat==='wshape'?'CS':'P';
+const qCls=cat=>cat==='flag'?' qfl':cat==='wmap'?' qwm':'';
+const qcatsHTML=(attr,cur)=>['にほん','せかい'].map(g=>`<div class="qcats qrow" role="group" aria-label="${g}の クイズ"><span class="qg">${g}</span>${QCATS.filter(c=>c.g===g).map(c=>`<button class="chip" data-${attr}="${c.k}" aria-pressed="${c.k===cur}">${c.t}</button>`).join('')}</div>`).join('');
 const Q={cat:'shape',n:3,cur:null,opts:[],done:false,stars:0,recent:[],timer:0};
 const QKEY='chizu-zukan-quiz-v1';
 try{const o=JSON.parse(localStorage.getItem(QKEY)||'{}');if(o&&QCATS.some(c=>c.k===o.cat))Q.cat=o.cat;if(o&&[2,3,4].includes(o.n))Q.n=o.n}catch(e){}
@@ -730,13 +938,13 @@ function renderQuiz(fresh=true){
   clearTimeout(Q.timer);
   if(fresh||!Q.cur)newQ();
   quizEl.innerHTML=`<div class="qbox">
-<div class="qcats" role="group" aria-label="クイズの しゅるい">${QCATS.map(c=>`<button class="chip" data-qc="${c.k}" aria-pressed="${c.k===Q.cat}">${c.t}</button>`).join('')}</div>
+${qcatsHTML('qc',Q.cat)}
 <div class="qset" role="group" aria-label="えの かず">えの かず ${[2,3,4].map(n=>`<button class="chip" data-qnn="${n}" aria-pressed="${n===Q.n}">${n}</button>`).join('')}</div>
 <p class="qq">${wb(rb(nameAny(Q.cur)))} は どれ？</p>
-<div class="qopts${Q.cat==='flag'?' qfl':''}" data-n="${Q.opts.length}">${Q.opts.map((o,i)=>`<button class="qo" data-qi="${i}" aria-label="${i+1}ばんめ">${qPic(Q.cat,o)}</button>`).join('')}</div>
+<div class="qopts${qCls(Q.cat)}" data-n="${Q.opts.length}">${Q.opts.map((o,i)=>`<button class="qo" data-qi="${i}" aria-label="${i+1}ばんめ">${qPic(Q.cat,o)}</button>`).join('')}</div>
 <p class="qmsg" id="qmsg" aria-live="polite"></p>
 <div class="qfoot"><span class="qstars" aria-label="せいかい ${Q.stars}">${starsTxt(Q.stars)}</span><button class="qnext" data-qn="1">つぎ ›</button></div>
-<p class="qhint">おとなの かたへ：もんだいを よんで あげてください。「かたち」は とどうふけんの かたち、「ちず」は にほんの どこに あるか、「こっき」は せかいの くにの こっきで えらびます</p>
+<p class="qhint">おとなの かたへ：もんだいを よんで あげてください。「にほん」は とどうふけんの かたち・にほんの どこに あるか、「せかい」は くにの こっき・かたち・せかいの どこに あるか（あかい わ）で えらびます</p>
 </div>`;
 }
 /* ---- クイズ「これ なあに？」 ---- */
@@ -746,12 +954,12 @@ try{const o=JSON.parse(localStorage.getItem(NKEY)||'{}');if(o&&QCATS.some(c=>c.k
 const saveN=()=>{try{localStorage.setItem(NKEY,JSON.stringify({cat:N.cat}))}catch(e){}};
 function renderNani(fresh=true){
   const pool=qPool(N.cat);
-  if(fresh||!N.cur||N.cur.ty!==pool[0].ty){let cand=pool.filter(x=>!N.recent.includes(x.key));if(!cand.length)cand=pool;N.cur=pick(cand);N.recent=[N.cur.key,...N.recent].slice(0,15);N.shown=false}
+  if(fresh||!N.cur||!pool.includes(N.cur)){let cand=pool.filter(x=>!N.recent.includes(x.key));if(!cand.length)cand=pool;N.cur=pick(cand);N.recent=[N.cur.key,...N.recent].slice(0,15);N.shown=false}
   const o=N.cur;
   quizEl.innerHTML=`<div class="qbox">
-<div class="qcats" role="group" aria-label="しゅるい">${QCATS.map(c=>`<button class="chip" data-nc="${c.k}" aria-pressed="${c.k===N.cat}">${c.t}</button>`).join('')}</div>
+${qcatsHTML('nc',N.cat)}
 <p class="qq">これ なあに？</p>
-<button class="nimg${N.cat==='flag'?' qfl':''}" data-ns="1" aria-label="こたえを みる">${qPic(N.cat,o)}</button>
+<button class="nimg${qCls(N.cat)}" data-ns="1" aria-label="こたえを みる">${qPic(N.cat,o)}</button>
 <div class="nans" aria-live="polite">${N.shown?`<p class="nname">${wb(rb(nameAny(o)))}</p><p class="kid">${kidAny(o)}</p>`:`<button class="nshow" data-ns="1">こたえを みる</button>`}</div>
 <div class="qfoot"><span></span><button class="qnext" data-nn="1">つぎ ›</button></div>
 <p class="qhint">おとなの かたへ：えを みせて「これ なあに？」と きいて あげてください。えか「こたえを みる」を おすと なまえが でます</p>
@@ -799,7 +1007,28 @@ function burst(){
   box.appendChild(bu);
 }
 /* ---- クイズ「どっちが おおきい？」 ---- */
-const OQ={a:null,b:null,done:false,stars:0,recent:[],timer:0};
+const OQ={mode:'ken',a:null,b:null,done:false,stars:0,recent:[],timer:0};
+const OKEY='chizu-zukan-ooki-v1',OMODES=[['ken','けんの ひろさ'],['kuni','くにの ひろさ'],['hito','くにの ひと']];
+try{const o=JSON.parse(localStorage.getItem(OKEY)||'{}');if(o&&OMODES.some(m=>m[0]===o.mode))OQ.mode=o.mode}catch(e){}
+const saveO=()=>{try{localStorage.setItem(OKEY,JSON.stringify({mode:OQ.mode}))}catch(e){}};
+const in40=r=>(r>=1.5&&r<=40)||(r<=1/1.5&&r>=1/40);
+const OKC=(x,y)=>{const r=x.wa/y.wa,ax=WM.sh[x.s].akm,ay=WM.sh[y.s].akm;return in40(r)&&(r>1?ax>=ay*1.3:ay>=ax*1.3)};
+const OKH=(x,y)=>in40(x.wp/y.wp);
+const CHP=C.filter(c=>c.wp>0);
+function newPairW(){
+  const kuni=OQ.mode==='kuni',pool=kuni?CSH:CHP,ok=kuni?OKC:OKH,J=CS.japan;
+  let A=pool.filter(x=>!OQ.recent.includes(x.key));if(A.length<10)A=pool;
+  const a=Math.random()<0.3&&pool.includes(J)?J:pick(A);
+  const near=pool.filter(x=>x!==a&&x.r===a.r&&ok(a,x)),any=pool.filter(x=>x!==a&&ok(a,x));
+  const pl=(near.length&&Math.random()<0.5)?near:any;
+  if(!pl.length)return newPairW();
+  const b=pick(pl);OQ.recent=[a.key,b.key,...OQ.recent].slice(0,16);
+  return Math.random()<0.5?[a,b]:[b,a];
+}
+function wcmpSVG(c,S){
+  const v=WM.sh[c.s],k=v.km,w=v.vb[2]*k,h=v.vb[3]*k,ox=(S-w)/2-v.vb[0]*k,oy=(S-h)/2-v.vb[1]*k,r=S*0.012;
+  return `<svg viewBox="0 0 ${S.toFixed(0)} ${S.toFixed(0)}" aria-hidden="true"><g class="shape ${WCOL(c.s)}"><path transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)}) scale(${k.toFixed(4)})" d="${v.d}"/>${v.dots.map(([x,y])=>`<circle cx="${(ox+x*k).toFixed(1)}" cy="${(oy+y*k).toFixed(1)}" r="${r.toFixed(1)}"/>`).join('')}</g></svg>`;
+}
 const OK2=(x,y)=>(x.ac>=y.ac*1.5&&x.akm>=y.akm*1.3)||(y.ac>=x.ac*1.5&&y.akm>=x.akm*1.3);
 function newPair(){
   const h=homeP(),r=Math.random();
@@ -818,33 +1047,84 @@ function cmpSVG(p,W,H){
 }
 function renderOoki(fresh=true){
   clearTimeout(OQ.timer);
-  if(fresh||!OQ.a){[OQ.a,OQ.b]=newPair();OQ.done=false}
-  const ps=[OQ.a,OQ.b],dim=p=>[p.ti.vb[2]*111/p.tk,p.ti.vb[3]*111/p.tk];
-  const W=Math.max(...ps.map(p=>dim(p)[0])),H=Math.max(...ps.map(p=>dim(p)[1])),S=Math.max(W,H);
+  const m=OQ.mode,ken=m==='ken';
+  if(fresh||!OQ.a||(OQ.a.ty==='p')!==ken){[OQ.a,OQ.b]=ken?newPair():newPairW();OQ.done=false}
+  const ps=[OQ.a,OQ.b];let pics;
+  if(ken){const dim=p=>[p.ti.vb[2]*111/p.tk,p.ti.vb[3]*111/p.tk],W=Math.max(...ps.map(p=>dim(p)[0])),H=Math.max(...ps.map(p=>dim(p)[1])),S=Math.max(W,H);pics=ps.map(p=>cmpSVG(p,S,S))}
+  else if(m==='kuni'){const S=Math.max(...ps.map(c=>{const v=WM.sh[c.s];return Math.max(v.vb[2],v.vb[3])*v.km}));pics=ps.map(c=>wcmpSVG(c,S))}
+  else pics=ps.map(c=>flagIMG(c));
+  const hint=ken?`おとなの かたへ：2つの かたちは おなじ ちぢみかた（縮尺）で かいて います（とおくの しまは かいて いない ものも あります）。こたえは 国土地理院の 面積で きめ、1.5ばい いじょう ちがう くみあわせ だけを だします${homeP()?'。うちの けんが よく でます':''}`
+    :m==='kuni'?'おとなの かたへ：2つの くにの かたちは おなじ ちぢみかた（縮尺）で かいて います（はなれた しまなどは かいて いない ものも あります）。こたえは この ずかんの 面積で きめ、1.5ばい いじょう ちがう くみあわせ だけを だします。にっぽんが よく でます'
+    :'おとなの かたへ：こたえは「世界の統計2026」の 推計人口（2024年）で きめ、1.5ばい いじょう ちがう くみあわせ だけを だします。にっぽんが よく でます';
   quizEl.innerHTML=`<div class="qbox">
-<p class="qq">どっちが おおきい？</p>
-<div class="oo">${ps.map((p,i)=>`<button class="qo" data-oi="${i}" aria-label="${p.n}">${cmpSVG(p,S,S)}<span class="on">${rb(kname(p))}</span><span class="oa" id="oa${i}"></span></button>`).join('')}</div>
+<div class="qcats" role="group" aria-label="くらべる もの">${OMODES.map(([k,t])=>`<button class="chip" data-om="${k}" aria-pressed="${k===m}">${t}</button>`).join('')}</div>
+<p class="qq">${m==='hito'?'ひとが おおいのは どっち？':m==='kuni'?'どっちが ひろい？':'どっちが おおきい？'}</p>
+<div class="oo">${ps.map((p,i)=>`<button class="qo${m==='hito'?' ofl':''}" data-oi="${i}" aria-label="${plainAny(p)}">${pics[i]}<span class="on">${ken?rb(kname(p)):wb(rb(p.n))}</span><span class="oa" id="oa${i}"></span></button>`).join('')}</div>
 <p class="qmsg" id="qmsg" aria-live="polite"></p>
 <div class="qfoot"><span class="qstars" aria-label="せいかい ${OQ.stars}">${starsTxt(OQ.stars)}</span><button class="qnext" data-on="1">つぎ ›</button></div>
-<p class="qhint">おとなの かたへ：2つの かたちは おなじ ちぢみかた（縮尺）で かいて います（とおくの しまは かいて いない ものも あります）。こたえは 国土地理院の 面積で きめ、1.5ばい いじょう ちがう くみあわせ だけを だします${homeP()?'。うちの けんが よく でます':''}</p>
+<p class="qhint">${hint}</p>
 </div>`;
 }
 function ookiTap(b){
   if(OQ.done||!b)return;
   OQ.done=true;
-  const i=+b.dataset.oi,ps=[OQ.a,OQ.b],big=ps[0].ac>ps[1].ac?0:1,msg=$('qmsg');
-  ps.forEach((p,j)=>{$('oa'+j).textContent=`${p.area}${p.aref?'＊':''} km²`});
+  const m=OQ.mode,i=+b.dataset.oi,ps=[OQ.a,OQ.b],val=p=>m==='ken'?p.ac:m==='kuni'?p.wa:p.wp,big=val(ps[0])>val(ps[1])?0:1,msg=$('qmsg');
+  ps.forEach((p,j)=>{$('oa'+j).textContent=m==='ken'?`${p.area}${p.aref?'＊':''} km²`:m==='kuni'?`${fmt(p.wa)}${p.was==='mofa'?'＊':''} km²`:popK(p)});
   const bs=quizEl.querySelectorAll('.oo .qo');bs[big].classList.add('ok');
-  if(i===big){OQ.stars++;msg.className='qmsg good';msg.innerHTML=`せいかい！ ${rb(kname(ps[big]))}の ほうが おおきいよ`;quizEl.querySelector('.qstars').textContent=starsTxt(OQ.stars);burst();OQ.timer=setTimeout(()=>{if(state.tab==='ooki')renderOoki()},3200)}
-  else{bs[i].classList.add('ng');msg.className='qmsg bad';msg.innerHTML=`ざんねん。${rb(kname(ps[big]))}の ほうが おおきいよ`}
+  const nm=rb(m==='ken'?kname(ps[big]):ps[big].n),what=m==='ken'?'おおきい':m==='kuni'?'ひろい':'ひとが おおい';
+  if(i===big){OQ.stars++;msg.className='qmsg good';msg.innerHTML=`せいかい！ ${nm}の ほうが ${what}よ`;quizEl.querySelector('.qstars').textContent=starsTxt(OQ.stars);burst();OQ.timer=setTimeout(()=>{if(state.tab==='ooki')renderOoki()},3200)}
+  else{bs[i].classList.add('ng');msg.className='qmsg bad';msg.innerHTML=`ざんねん。${nm}の ほうが ${what}よ`}
+}
+/* ---- クイズ「どこの あいさつ？」 ---- */
+const AQ={cur:null,opts:[],done:false,stars:0,recent:[],timer:0};
+const CHI=C.filter(c=>c.lang&&c.lang.hi),LG={};
+CHI.forEach(c=>{(LG[c.lang.hi.l]=LG[c.lang.hi.l]||[]).push(c)});
+const LGK=Object.keys(LG);
+const lnames=c=>{const s=new Set([c.lang.first]),l=c.lang.hi.l,m=l.match(/^(.+?)（(.+?)）$/);if(m){s.add(m[1]);if(/語$/.test(m[2]))s.add(m[2])}else s.add(l);return [...s]};
+/* おなじ カタカナの あいさつを つかう ことば（ハロー＝英語・オランダ語 など）を まとめておく */
+const PH={};CHI.forEach(c=>{const p=kidK(c.lang.hi.h[1]);(PH[p]=PH[p]||new Set());lnames(c).forEach(t=>PH[p].add(t))});
+function newA(){
+  let ks=LGK.filter(k=>!AQ.recent.includes(k));if(!ks.length)ks=LGK;
+  const l=pick(ks);AQ.recent=[l,...AQ.recent].slice(0,Math.min(20,LGK.length-1));
+  const ans=pick(LG[l]),ph=kidK(ans.lang.hi.h[1]),nm=[...PH[ph]];
+  const ok=CHI.filter(d=>d!==ans&&d.lang.hi.l!==l&&kidK(d.lang.hi.h[1])!==ph&&!nm.some(t=>d.kt[0].includes(t))&&!lnames(d).some(t=>PH[ph].has(t)));
+  const opts=[ans];while(opts.length<3&&ok.length)opts.push(ok.splice(Math.floor(Math.random()*ok.length),1)[0]);
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  AQ.cur=ans;AQ.opts=opts;AQ.done=false;
+}
+function renderAisatsu(fresh=true){
+  clearTimeout(AQ.timer);
+  if(fresh||!AQ.cur)newA();
+  const h=AQ.cur.lang.hi;
+  quizEl.innerHTML=`<div class="qbox">
+<p class="qq">「${esc(kidK(h.h[1]))}」は<br>どこの くにの こんにちは？</p>
+<p class="qorig" dir="auto">${esc(h.h[0])}</p>
+<div class="qopts qan" data-n="${AQ.opts.length}">${AQ.opts.map((o,i)=>`<button class="qo" data-ai="${i}" aria-label="${o.np}">${flagIMG(o)}<span class="on">${wb(rb(o.n))}</span></button>`).join('')}</div>
+<p class="qmsg" id="qmsg" aria-live="polite"></p>
+<div class="qfoot"><span class="qstars" aria-label="せいかい ${AQ.stars}">${starsTxt(AQ.stars)}</span><button class="qnext" data-an="1">つぎ ›</button></div>
+<p class="qhint">おとなの かたへ：カタカナの あいさつを よんで あげてください。あいさつは キッズ外務省「世界のあいさつ」の もの。こたえの くには、外務省の基礎データで はじめに かかれた ことばが その ことばの くにです。ほかの くには、その ことばを つかうと かかれて いない くにだけを だします</p>
+</div>`;
 }
 quizEl.addEventListener('click',e=>{
+  if(state.tab==='aisatsu'){
+    if(e.target.closest('[data-an]')){renderAisatsu();return}
+    const b=e.target.closest('.qo');if(!b||AQ.done||b.disabled)return;
+    const o=AQ.opts[+b.dataset.ai],msg=$('qmsg');
+    if(o===AQ.cur){
+      AQ.done=true;AQ.stars++;b.classList.add('ok');msg.className='qmsg good';msg.innerHTML=`せいかい！ ありがとう は「${esc(kidK(o.lang.hi.t[1]))}」だよ`;
+      quizEl.querySelectorAll('.qo').forEach(x=>{if(x!==b)x.disabled=true});
+      quizEl.querySelector('.qstars').textContent=starsTxt(AQ.stars);burst();
+      AQ.timer=setTimeout(()=>{if(state.tab==='aisatsu')renderAisatsu()},3600);
+    }else{b.classList.add('ng');b.disabled=true;msg.className='qmsg bad';msg.innerHTML=`ちがうよ。${rb(o.n)}の こんにちは は「${esc(kidK(o.lang.hi.h[1]))}」。もう いちど！`}
+    return;
+  }
   if(state.tab==='doko'){
     const z=e.target.closest('[data-dz]');if(z){DQ.zoom=z.dataset.dz==='1';saveD();renderDoko(false);return}
     if(e.target.closest('[data-dn]')){renderDoko();return}
     dokoTap(e.target.closest('#dmap .pf'));return;
   }
   if(state.tab==='ooki'){
+    const om=e.target.closest('[data-om]');if(om){if(om.dataset.om!==OQ.mode){OQ.mode=om.dataset.om;saveO();renderOoki()}return}
     if(e.target.closest('[data-on]')){renderOoki();return}
     ookiTap(e.target.closest('.oo .qo'));return;
   }
@@ -854,7 +1134,7 @@ quizEl.addEventListener('click',e=>{
     if(e.target.closest('[data-ns]')&&!N.shown){N.shown=true;renderNani(false)}
     return;
   }
-  const c=e.target.closest('[data-qc]');if(c){const ch=qPool(c.dataset.qc)!==qPool(Q.cat);Q.cat=c.dataset.qc;saveQ();renderQuiz(ch);return}
+  const c=e.target.closest('[data-qc]');if(c){const ch=qPK(c.dataset.qc)!==qPK(Q.cat);Q.cat=c.dataset.qc;saveQ();renderQuiz(ch);return}
   const nn=e.target.closest('[data-qnn]');if(nn){Q.n=+nn.dataset.qnn;saveQ();renderQuiz();return}
   if(e.target.closest('[data-qn]')){renderQuiz();return}
   const b=e.target.closest('.qo');if(!b||Q.done||b.disabled)return;

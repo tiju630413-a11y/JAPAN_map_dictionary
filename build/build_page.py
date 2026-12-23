@@ -12,6 +12,9 @@ FX = json.load(open('facts.json'))
 RJ = json.load(open(os.path.join(HERE, 'regions.json')))
 PREF = D['PREF']
 PROV = {r['file']: r for r in csv.DictReader(open(PROVF), delimiter='\t')}
+for _xp in filter(None, os.environ.get('XPROV', '').split(':')):   # ③ 世界の統計・特産果樹・Natural Earth など
+    for _r in csv.DictReader(open(_xp), delimiter='\t'):
+        PROV.setdefault(os.path.basename(_r['file']), _r)
 
 # ---------- 地方（総務省統計局 家計調査の10地方）を PDF の文字で確かめる ----------
 kt = subprocess.run(['pdftotext', '-layout', f'{SRC}/raw/facts/kakei2025_gaiyou.pdf', '-'], capture_output=True, text=True).stdout
@@ -113,6 +116,10 @@ def capnote(p):
     return (f'{p["cap"]}（{p["capk"]}）。総務省統計局「小売物価統計調査 価格調査及び家賃調査の調査市町村（2025年1月現在）」の「都道府県庁所在市」の欄による。読みは総務省「全国地方公共団体コード」（令和6年1月1日更新）のカナをひらがなにしたもの')
 
 KY = json.load(open('kyodo.json')) if os.path.exists('kyodo.json') else {}
+KJ = json.load(open(os.environ.get('KAJU_JSON', 'kaju.json')))
+TOKU_URL = 'https://www.e-stat.go.jp/stat-search/files?toukei=00500503&tstat=000001020907&cycle=7&tclass1=000001032892&tclass2=000001241456'
+TOKU_MAFF = 'https://www.maff.go.jp/j/tokei/kouhyou/tokusan_kazyu/'
+TOKU_TBL = {'000040426408': '2-2 種類別栽培状況（都道府県） 1）かんきつ類の果樹', '000040426410': '2-2 種類別栽培状況（都道府県） 2）かんきつ類以外の果樹【落葉果樹】', '000040426411': '2-2 種類別栽培状況（都道府県） 2）かんきつ類以外の果樹【常緑果樹】'}
 def oku(v):  # 百万円 → 「○兆○億円」
     o = round(v / 100)
     c, r = divmod(o, 10000)
@@ -135,6 +142,11 @@ def fnote(pc):
         names = '、'.join(d['n'] for d in ky)
         hid = [d['n'] for d in ky if not d['ok']]
         out.append(f'<dt>りょうり</dt><dd>農林水産省「農山漁村の郷土料理百選」（平成19年12月選定）の{PREF[pc]["n"]}の料理：{names}（パンフレットの一覧表の順）。読みがなは同じ省の「うちの郷土料理」の料理のページなどで確かめた{("。読みを確かめられなかった " + "、".join(hid) + " は、カードの子ども向けの行には出していない") if hid else ""}</dd>')
+    kj = KJ['by'].get(pc, [])
+    if kj:
+        def onek(x):
+            return f'{x["item"]}（収穫量 {x["v"]:,.1f} t。2位は{x["p2"]} {x["v2"]:,.1f} t。表「{TOKU_TBL[x["fid"]]}」）'.replace('.0 t', ' t')
+        out.append(f'<dt>とくさんの くだもの</dt><dd>農林水産省「令和5年産 特産果樹生産動態等調査」（e-Stat）のⅡ 特産果樹生産出荷実績調査で、収穫量が1位の品目：{"、".join(onek(x) for x in kj)}。子ども向けの名前は作成者が言いかえたもの。カードには、作成者が決めた順で3つまで出す</dd>')
     ind = FX['ind'][pc]
     out.append(f'<dt>こうじょう</dt><dd>製造品出荷額等がいちばん多い産業中分類は「{ind["name"]}」（{oku(ind["v"])}、この都道府県の製造業の {ind["share"]}%。2位は{ind["second"]}）。2024年の1年間の値。経済産業省・総務省「2025年経済構造実態調査（製造業事業所調査）」地域別統計表 第1表（全事業所、2026年7月29日公表）。子ども向けの言いかえは作成者による。秘匿された値があっても1位がかわらないことを確かめた</dd>')
     return ''.join(out)
@@ -157,6 +169,8 @@ for pc in sorted(PREF):
     if ky:
         e['fd'] = [{'h': d.get('h') or d['n']} for d in ky]
     e['ind'] = {'t': FX['ind'][pc]['t'], 'e': FX['ind'][pc]['e']}
+    if KJ['by'].get(pc):
+        e['kj'] = [{'t': x['t'], 'e': x['e']} for x in KJ['by'][pc]]
     e['fnote'] = fnote(pc)
     if pc in ANOTE:
         e['anote'] = ANOTE[pc]
@@ -197,6 +211,10 @@ def prov_rows():
 # ---------- ② 国・国旗（build_world.py が作った world.json） ----------
 WJ = json.load(open(os.environ.get('WORLD_JSON', 'world.json')))
 WC, WRG = WJ['C'], WJ['R']
+W2_EXTRA = {}
+for _l in open(os.path.join(HERE, 'wdata', 'kiso_extra.tsv'), encoding='utf-8'):
+    if _l.strip():
+        _s, _k, _v = _l.rstrip('\n').split('\t'); W2_EXTRA.setdefault(_s, {})[_k] = _v
 WRN = {r['k']: r for r in WRG}
 AREA_IDX = 'https://www.mofa.go.jp/mofaj/area/index.html'
 KIDS_BASIC = 'https://www.mofa.go.jp/mofaj/kids/ichiran/basic.html'
@@ -248,6 +266,59 @@ for c in WC:
     for k in ['kn', 'note', 'bytes', 'kcap']:
         c.pop(k, None)
 assert sum(1 for c in WC if c['s'] != 'japan') == 195
+W2 = json.load(open(os.environ.get('WORLD2_JSON', 'world2.json')))
+WMJ = json.load(open(os.environ.get('WMAP_JSON', 'wmap.json')))
+SEKAI_URL = 'https://www.stat.go.jp/data/sekai/0116.htm'
+SEKAI_PDF = 'https://www.stat.go.jp/data/sekai/pdf/2026al.pdf'
+KIDS_AISATSU = 'https://www.mofa.go.jp/mofaj/kids/aisatsu/index.html'
+NE_URL = 'https://www.naturalearthdata.com/'
+NE_TERMS = 'https://www.naturalearthdata.com/about/terms-of-use/'
+NE_GH = 'https://github.com/nvkelso/natural-earth-vector'
+KURIL_URL = 'https://www.shugiin.go.jp/internet/itdb_shitsumon.nsf/html/shitsumon/b164022.htm'
+TSUKA_URL = 'https://laws.e-gov.go.jp/law/362AC0000000042'
+AREA_NOTE = {'uae': 'a 陸地のみ', 'mauritius': 'f 一部地域を除く', 'kiribati': 'a 陸地のみ／f 一部地域を除く'}
+SUPT = {'area': '面積が いちばん大きい', 'pop': '推計人口が いちばん多い', 'small': '面積が いちばん小さい', 'fewest': '推計人口が いちばん少ない'}
+FTN = {'red': 'あか', 'blue': 'あお', 'white': 'しろ', 'green': 'みどり', 'yellow': 'きいろ', 'black': 'くろ', 'sun': 'たいよう', 'moon': 'つき', 'star': 'ほし', 'cross': 'じゅうじ', 'animal': 'どうぶつ・とり'}
+FTJ = {'red': '赤', 'blue': '青', 'white': '白', 'green': '緑', 'yellow': '黄', 'black': '黒', 'sun': '太陽', 'moon': '月', 'star': '星', 'cross': '十字', 'animal': '動物・鳥'}
+for c in WC:
+    s2 = c['s']; x = W2['C'][s2]
+    for k in ['wa', 'was', 'war', 'wp', 'wps', 'wpr', 'ft']:
+        c[k] = x[k]
+    if 'sup' in x: c['sup'] = x['sup']
+    if 'top' in x: c['top'] = [{'t': t['t'], 'e': t['e'], 'an': 1 if t['an'] else 0} for t in x['top']]
+    L = x.get('lang')
+    if L:
+        c['lang'] = {'k': L['k'], 'more': 1 if L['more'] else 0, 'first': L['first']}
+        if L['hi']:
+            c['lang']['hi'] = {'l': L['hi']['l'], 'h': L['hi']['h'][:2], 't': L['hi']['t'][:2]}
+    if x.get('ind'):
+        c['ind'] = [{'k': i['k']} for i in x['ind']]
+    if x.get('cur') and x['cur'].get('k'):
+        c['cur'] = {'k': x['cur']['k']}
+    tops = x.get('top', [])
+    # おとな向けの こんきょ：文は JS で組み立てる（ここでは 変わる部分だけ）
+    if L and L['hi']:
+        c['lang']['hi'] = {'l': L['hi']['l'], 'h': L['hi']['h'], 't': L['hi']['t'], 'note': L['hi']['note']}
+    if tops:
+        c['top'] = [{'t': t['t'], 'e': t['e'], 'an': 1 if t['an'] else 0, 'item': t['item'], 'v': t['v'], 'u': t['u'].strip('()'), 'v2': t['v2'], 'n2': t['n2']} for t in tops]
+    if x.get('kiso'):
+        c['kt'] = [x['kiso']['lang'], x['kiso']['ind'], x['kiso']['cur']]
+    if s2 in W2_EXTRA:
+        c['xt'] = W2_EXTRA[s2]
+    if s2 in AREA_NOTE:
+        c['an2'] = AREA_NOTE[s2]
+    sh = WMJ['sh'].get(s2)
+    if sh and sh['om']:
+        c['om'] = sh['om']
+WMOUT = {k: WMJ[k] for k in ['W', 'H', 'Q', 'm', 'box', 'gray', 'und', 'sh']}
+WMOUT['sh'] = {k: {kk: v[kk] for kk in ['d', 'dots', 'vb', 'km', 'akm']} for k, v in WMJ['sh'].items()}
+W2_N_TOP = sum(1 for c in WC if c.get('top'))
+W2_N_HI = sum(1 for c in WC if c.get('lang', {}).get('hi'))
+W2_N_IND = sum(1 for c in WC if c.get('ind'))
+W2_N_CUR = sum(1 for c in WC if c.get('cur'))
+W2_N_SH = len(WMJ['sh'])
+W2_N_OM = sum(1 for v in WMJ['sh'].values() if v['om'])
+KJ_N = sum(len(v) for v in KJ['by'].values())
 lic = {}
 for c in WC:
     if 'l' in c['f']:
@@ -290,7 +361,7 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <p class="tstat" id="homestat" aria-live="polite"></p>
 </div>
 </section>
-<nav class="atoc" aria-label="もくじ"><button data-a="a-zentai">ぜんたい</button><button data-a="a-chizu">ちず</button><button data-a="a-chiho">ちほう</button><button data-a="a-tonari">となり</button><button data-a="a-yumei">ゆうめいな もの</button><button data-a="a-quiz">クイズ</button><button data-a="a-menseki">めんせき</button><button data-a="a-jinko">じんこう</button><button data-a="a-kencho">けんちょう</button><button data-a="a-ichiran">いちらん表</button><button data-a="a-sekai">せかいの くに</button><button data-a="a-kokki">こっき</button><button data-a="a-kuni">くにの 表</button><button data-a="a-tsukai">つかいかた</button><button data-a="a-src">出典</button></nav>
+<nav class="atoc" aria-label="もくじ"><button data-a="a-zentai">ぜんたい</button><button data-a="a-chizu">ちず</button><button data-a="a-chiho">ちほう</button><button data-a="a-tonari">となり</button><button data-a="a-yumei">ゆうめいな もの</button><button data-a="a-quiz">クイズ</button><button data-a="a-menseki">めんせき</button><button data-a="a-jinko">じんこう</button><button data-a="a-kencho">けんちょう</button><button data-a="a-ichiran">いちらん表</button><button data-a="a-sekai">せかいの くに</button><button data-a="a-toku">くにの とくちょう</button><button data-a="a-wmap">せかいちず</button><button data-a="a-kokki">こっき</button><button data-a="a-kuni">くにの 表</button><button data-a="a-tsukai">つかいかた</button><button data-a="a-src">出典</button></nav>
 <div class="in">
 <section class="acat" id="a-zentai"><h3>ぜんたい</h3>
 <h4>きまり</h4><ul>
@@ -344,6 +415,12 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>1位の県だけの調査になっている品目（てんさい＝北海道、パインアップル＝沖縄県、い＝熊本県）は、くらべられないので入れていない</li>
 <li>1位がない都道府県：{"、".join(PREF[pc]["n"] for pc in sorted(PREF) if pc not in FX["crops"])}（使った品目の中に1位がない）</li>
 </ul>
+<h4>とくさんの くだもの（特産果樹の収穫量1位）</h4><ul>
+<li>{a(TOKU_URL, "農林水産省「令和5年産 特産果樹生産動態等調査」")}（e-Stat、2026年3月18日公開）のⅡ 特産果樹生産出荷実績調査、表番号2-2「種類別栽培状況（都道府県）」の表（かんきつ類の果樹、かんきつ類以外の果樹【落葉果樹】【常緑果樹】）。{a(TOKU_MAFF, "農林水産省の調査のページ")}</li>
+<li>使った品目（カードに出す順）：{"、".join(KJ["order"])}（表の品目名を作成者がひらがな・カタカナで言いかえた）</li>
+<li>収穫量が2位より多い県だけを1位とした。数字のない県（「・・・」）がある品目は、「計」から数字のある県を引いた残りを全部2位に足しても1位がかわらないときだけ。県が1つしかない品目（パインアップル・アケビ・ナツメ・アセローラ・スターフルーツ・グァバ）は、くらべられないので入れていない。あわせて{KJ_N}品目</li>
+<li>上の「とれる もの」（作物統計調査）とは別の調査なので、同じ くだものが両方に出ることはない（作物統計で調べている品目は使っていない）</li>
+</ul>
 <h4>りょうり（郷土料理）</h4><ul>
 <li>{a(HYAKU_URL, "農林水産省「農山漁村の郷土料理百選」")}（平成19年12月に農林水産省が選定、99品）。{a(HYAKU_PDF, "パンフレット（分割版1）")}の「農山漁村の郷土料理百選 一覧」の表から、作成者が書き写した</li>
 <li>読みがなは、同じ省の{a(UCHI_URL, "「うちの郷土料理」")}の料理のページの見出し（例：「いちご煮（いちごに）」）と、百選の表にある読み（治部（じぶ）煮 など）で確かめた。確かめられなかった料理は、カードの子ども向けの行には出さず、「おとなの かたへ」にだけ書いた</li>
@@ -356,7 +433,10 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <section class="acat" id="a-quiz"><h3>クイズ</h3><ul>
 <li>「どれ？」：名前を聞いて、2〜4まいの絵から えらぶ。「なあに？」：絵を見て名前をあてる</li>
 <li>「どこ？」：名前を聞いて、地図の都道府県をタップする。「ちほうで」は その都道府県の地方（上の10地方）のあたりを大きく見せる（北海道と沖縄県は日本全体）。2回まちがえると、こたえの場所に赤い輪が出る</li>
-<li>「どっち？」：2つの都道府県の形を、同じ縮尺（それぞれの形の縮尺から1 km あたりの大きさをそろえた）で並べ、大きいほうをえらぶ。こたえは国土地理院の面積で決め、面積が1.5倍以上ちがい、かつ描いた形の大きさの順も同じ組だけを出す。遠くの島は描いていない場合がある</li>
+<li>「どれ？」「なあに？」の「せかい」の「かたち」は国の形（下の「せかいちず」。形のない小さな国は出ない）、「ちず」は世界地図で その国に色と赤い輪をつけたもの</li>
+<li>「どっち？」の「くにの ひろさ」：2つの国の形を同じ縮尺（1 km あたりの大きさをそろえた）で並べ、広いほうをえらぶ。こたえは この図鑑の面積（「世界の統計2026」表2-4、スーダン・コソボは基礎データ）で決め、面積が1.5倍以上40倍以下ちがい、かつ描いた部分の面積の順も同じ（1.3倍以上）組だけを出す。「くにの ひと」：2つの国旗を並べ、人口が多いほうをえらぶ。同じ表の推計人口（2024年）で、1.5倍以上40倍以下ちがう組だけ。どちらも日本がよく出る</li>
+<li>「あいさつ」：キッズ外務省「世界のあいさつ」の「こんにちは」のカタカナを見せて、3つの国旗から えらぶ。こたえの国は、基礎データの はじめの言語が その言語の国（下の「くにの とくちょう」）。ほかの えらびしは、あいさつが分かっている国のうち、「言語」の欄に その言語の名前が書かれていない国で、「こんにちは」のカタカナも ちがう国だけ。同じカタカナの言語が ほかにもあるとき（「ハロー」＝英語・オランダ語 など）は、その どの言語も書かれていない国だけ。言語をえらんでから国をえらぶので、使う国の多い言語ばかりは出ない</li>
+<li>「どっち？」の「けんの ひろさ」：2つの都道府県の形を、同じ縮尺（それぞれの形の縮尺から1 km あたりの大きさをそろえた）で並べ、大きいほうをえらぶ。こたえは国土地理院の面積で決め、面積が1.5倍以上ちがい、かつ描いた形の大きさの順も同じ組だけを出す。遠くの島は描いていない場合がある</li>
 </ul></section>
 <section class="acat" id="a-menseki"><h3>めんせき</h3><ul>
 <li>{a(MEN_URL, "国土地理院「令和8年全国都道府県市区町村別面積調（10月1日時点）」")}（令和8年12月18日公表、国土地理院技術資料 E2-No.94）。値は{a(MEN_CSV, "CSV")}、順位は{a(MEN_RANK, "参考資料「都道府県別面積の順位」")}による</li>
@@ -385,7 +465,7 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>カードの国名は、外務省「国・地域」の表記（例：イタリア）。ただし 米国・中国・韓国 は、キッズ外務省の表記（アメリカ合衆国・中華人民共和国・大韓民国）にした（漢字の読みを外務省のページで確かめられるため）</li>
 <li>首都は、外務省の各国の「基礎データ」の「首都」の欄による（括弧の中の人口などは子ども向けの行には出さない）。キッズ外務省の表には、最新の情報を反映していないことがあるという注意書きがあるので、首都は基礎データを使った。基礎データとキッズ外務省の表で書き方がちがう国は、カードの「おとなの かたへ」に両方を書いた（ナウル＝ヤレン、ブルンジ＝ギテガ など）</li>
 <li>国名・首都の漢字の ふりがなは、キッズ外務省のページの ふりがな、{a(JOYO_URL, "常用漢字表")}（平成22年内閣告示第2号）の音訓、{a(TOUBEN_URL, "内閣の答弁書")}（日本＝にほん）で確かめた。地域の読み（ほくべい・ちゅうなんべい・ちゅうとう）は常用漢字表の音読み、たいようしゅう・おうしゅうはキッズ外務省の ふりがな</li>
-<li>世界地図は描いていない</li>
+<li>世界地図と国の形は、下の「せかいちず」のとおり</li>
 </ul>
 <h4 class="done">たしかめた こと（2026年12月24日）</h4><ul>
 <li>外務省の7つの地域別のページの国の数の合計が195で、どの国も1つの地域にだけ入ることを確かめた</li>
@@ -399,6 +479,34 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>国旗の画像は、それぞれの国の法令の寸法・色までは確かめていない（Commons の画像をそのまま使った）。外務省の国旗の画像は縦横の比がそろえてあり、このページの旗（それぞれの国の比のとおりの Commons の画像）と形がちがうことがある</li>
 <li>基礎データのページの日付は国ごとにちがう（いちばん古いものは令和3年）</li>
 <li>オマーンの国旗の画像のライセンス（Open Government Licence – Oman 1.0）の本文は、オマーン政府のページが表示できず読めていない。Commons に書かれた作者・出典・ライセンスをそのまま書いた</li>
+</ul></section>
+<section class="acat" id="a-toku"><h3>くにの とくちょう</h3>
+<h4>きまり</h4><ul>
+<li>ひろさ・ひとの かず：{a(SEKAI_URL, "総務省統計局「世界の統計2026」")}の表2-4「人口・面積」の面積（2024年）と推計人口（2024年。もとは国連の Demographic Yearbook と World Population Prospects 2024。日本は総務省統計局「人口推計」と国土地理院の面積調）。面積に注がつく国（アラブ首長国連邦・モーリシャス・キリバス）は、カードの「おとなの かたへ」に注を書いた。この表に面積がないスーダン、表にないコソボは、外務省の「基礎データ」の面積・人口を使った（カードに＊）。「196の くにで ○ばんめ」は作成者が並べたもの。「にっぽんと くらべると」は、作成者が日本の値で割り、1.5倍以上は「やく ○ばい」、1.25〜1.5倍は「すこし ひろい（おおい）」、0.8〜1.25倍は「だいたい おなじ」、0.67〜0.8倍は「すこし せまい（すくない）」、それより小さいときは「やく ○ぶんの1」と書いた</li>
+<li>せかいで いちばん：同じ表2-4 の国・地域の中で面積・推計人口がいちばん大きい（小さい）国（ロシア・インド・バチカン）。たくさん とれる・かわれている：同じ「世界の統計2026」の表4-3「農業生産量（2023年）」（FAO の値、生産量の多い15か国の表）で、1位が2位より多い品目（{W2_N_TOP}か国）。まとめた品目（穀類・いも類）と葉たばこは出していない</li>
+<li>ことば・おもな さんぎょう・おかね：外務省の各国の「基礎データ」の「言語」「主要産業」（はじめの1行）「通貨」の欄。ことばは はじめに書かれた言語、さんぎょうは その欄の言葉を作成者が3つまで選び（{W2_N_IND}か国）、おかねは通貨の名前（{W2_N_CUR}か国）。漢字の ふりがなは、作成者が書いた読みを{a(JOYO_URL, "常用漢字表")}の音訓（つまる音・にごる音・送りがなの前の形をふくむ）で1字ずつ確かめた。確かめられない言葉は子ども向けの行に出さない。日本の「おかね」は{a(TSUKA_URL, "「通貨の単位及び貨幣の発行等に関する法律」第2条")}</li>
+<li>あいさつ：{a(KIDS_AISATSU, "キッズ外務省「世界のあいさつ」")}（45の言葉）の「こんにちは」「ありがとう」のカタカナ。基礎データのはじめの言語が、このページの見出しの言語と同じ国（{W2_N_HI}か国）。言語名がちがうもの（クメール語＝カンボジア語、ダリー語・タジク語＝ペルシャ語、韓国語＝朝鮮語）は、同じページの「言語紹介」に書かれていることで確かめた。オーストラリアは「英語（オーストラリア）」</li>
+<li>こっきの いろ・もよう：{a(KIDS_KOKKI, "キッズ外務省「世界の国旗」の一覧")}の「色をえらぼう」（赤・青・白・緑・黄・黒）と「シンボルをえらぼう」（太陽・月・星・十字・動物・鳥）で しぼりこんで出た国を、作成者が書き写した。オレンジの色が「赤」や「黄」に入っているなど、分け方はこのページのとおり</li>
+</ul>
+<h4 class="done">たしかめた こと（2026年12月24日）</h4><ul>
+<li>表2-4 の国名と、この図鑑の196か国を1つずつ対応させた（日本の面積 377,976 km²・推計人口 123,802 千人を確かめた）。表の「〔地域〕」（台湾・香港・パレスチナ など）は国としては使っていない</li>
+<li>表4-3 の品目名と、カードに出す品目の一覧が合っていること、1位の国と2位の値を確かめた</li>
+<li>195か国すべての「基礎データ」のページを開き、「言語」「主要産業」「通貨」の欄を書き写した。子ども向けの言葉が、書き写した文の中にあることを確かめた</li>
+<li>国旗の色・シンボルの しぼりこみの結果で、196か国すべてに色が1つ以上つくことを確かめた</li>
+</ul>
+<h4 class="todo">まだ たしかめて いない こと</h4><ul>
+<li>基礎データの「主要産業」「通貨」の欄は国ごとに書き方がちがい、欄がない国（メキシコ・トルコ・スイス・ドイツ・ロシア など）もある。そうした国の子ども向けの行は出していない</li>
+<li>表4-3 の値には、国際機関から報告された推計値の場合もある（同表の解説）。1位と2位の差がとても小さい品目もある（米：インド 206,727 千t、中国 206,603 千t）</li>
+<li>キッズ外務省「世界の国旗」は2024年1月現在の国旗を載せている（同ページの注記）。このページの旗の画像とは版がちがうことがある</li>
+</ul></section>
+<section class="acat" id="a-wmap"><h3>せかいちず・くにの かたち</h3><ul>
+<li>{a(NE_URL, "Natural Earth")}（{a(NE_GH, "natural-earth-vector")} の ne_10m_admin_0_countries_jpn、日本の立場の版、VERSION 5.2.0-pre）を、GitHub Actions で mapshaper を使って軽くし、作成者が描いた。{a(NE_TERMS, "Natural Earth の利用条件")}：すべてパブリックドメイン。Made with Natural Earth</li>
+<li>日本の形は、上の「国土数値情報（行政区域データ）」の都道府県の形を使った（北方四島をふくむ）</li>
+<li>色をつけたのは この図鑑の196か国。香港・マカオは中国、オーランド諸島はフィンランドと同じ色にした。灰色は、この図鑑で国として載せていない地域（台湾・北朝鮮・パレスチナ・西サハラ、各国の海外の領土など）。南極は描いていない</li>
+<li>千島列島（ウルップ島から北）と、樺太の北緯50度から南は、政府が「その帰属についての見解を述べる立場にない」としている（{a(KURIL_URL, "衆議院 質問第22号に対する答弁書（平成18年）")}）ので、どの国の色もつけず灰色にした。外務省のロシアのページの地図でも、樺太はロシアの色になっていない。竹島・尖閣諸島・北方四島は日本（Natural Earth の日本の立場の版と、国土数値情報のとおり）</li>
+<li>世界地図はイコール・アース図法（面積が正しく見える図法）で、東経150度を中心にした（日本の学校の世界地図と同じく太平洋が真ん中）。北緯84度から南緯60度まで</li>
+<li>国の形（{W2_N_SH}か国）は、いちばん大きい部分の近くにある部分だけを、正積方位図法で描いた。はなれた島や海外の地域（フランスの海外県、スペインのカナリア諸島、エクアドルのガラパゴス諸島 など。{W2_N_OM}か国）は描いていない。いちばん大きい部分の30％以上の大きさがある部分は、はなれていても描いた（マレーシアの マレー半島と ボルネオ島の部分 など）。小さくて形が見えない島は丸い点にしたが、海岸のすぐ近く（形の大きさの約2.4％以内）の小さな島は、点にすると海岸と見分けられないので描いていない。日本の形は、上の国土数値情報の都道府県の形をつなげたもの。とても小さい国（{196 - W2_N_SH}か国）は、Natural Earth の形があらいので「かたち」を出さず「ちず」だけにした</li>
+<li>イスラエルとシリアの境のゴラン高原の一部は、Natural Earth の日本の立場の版で どの国にも入っておらず、地図では海の色になる（とても小さい）</li>
 </ul></section>
 <section class="acat" id="a-kokki"><h3>こっき（国旗の画像）</h3><ul>
 <li>日本：{a(LAW_URL, "「国旗及び国歌に関する法律」")}（{WJ["law"]["num"]}）の別記第一の寸法どおりに作成者が描いた（縦は横の3分の2、日章の直径は縦の5分の3、日章の中心は旗の中心、地は白色、日章は紅色）。法律は色の数値を定めていないので、紅色は #BC002D で描いた</li>
@@ -417,8 +525,11 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>「カード」で 1まいずつ、横に スワイプで となりの カードへ。「おおきく」で 1まいを がめんいっぱいに出す（おとな向けの説明は かくれる。左上の ✕ で もどる）</li>
 <li>島が遠くにある都道府県（青森県・東京都・石川県・島根県・長崎県・鹿児島県・沖縄県）は、絵を タップすると「しまも ぜんぶ」の絵に かわる</li>
 <li>カードの ☆ を おすと「すき」に あつまる。この ブラウザの中だけに おぼえる</li>
-<li>「クイズ」は4つ。「どれ？」は 名前を きいて 2〜4まいの絵から えらぶ（「けんの かたち」「けんの ばしょ」「こっき」を えらべる）。「なあに？」は 絵を見て 名前を あてる。「どこ？」は 地図を タップ、「どっち？」は 大きいほうを えらぶ</li>
-<li>下の「せかい」で、せかいの くにの こっきを みる。上の タブ（アジア・たいようしゅう など）で 地域ごとに みられる。タブの数字は その地域の くにの数</li>
+<li>「クイズ」は5つ。「どれ？」は 名前を きいて 2〜4まいの絵から えらぶ（にほん：かたち・ちず、せかい：こっき・かたち・ちず）。「なあに？」は 絵を見て 名前を あてる。「どこ？」は 日本地図を タップ。「どっち？」は ひろいほう・ひとが多いほうを えらぶ（けんの ひろさ・くにの ひろさ・くにの ひと）。「あいさつ」は「こんにちは」を きいて どこの国か えらぶ</li>
+<li>下の「せかい」で、せかいの くにを みる。上の 世界地図の国を タップすると その国の カードが ひらく。上の タブ（アジア・たいようしゅう など）で 地域ごとに大きく みられる。タブの数字は その地域の くにの数</li>
+<li>国の カードの絵は、タップするか下の ボタンで「こっき」「かたち」「ちず」に かわる（とても小さい国は「こっき」「ちず」だけ）</li>
+<li>「せかい」の いちらんの「こっきで さがす」で、国旗に その色や もようが ある国だけを出す（地図では ほかの国が灰色になる）。もういちど おすと もどる</li>
+<li>いちらんの「なまえで さがす」は おとな向け。都道府県名・国名・首都名（ひらがな・カタカナ・英語の国名でも）で しぼりこむ。にほん・せかいを きりかえると 消える</li>
 <li>「せってい」で「うちの けん」を えらぶと、地図に 🏠 が出て、カードで うちの けんと くらべられる</li>
 <li>スマホの「もどる」で、まえに みていた がめんに もどる</li>
 <li>GitHub Pages で ひらいた ページは、ホーム画面に追加すると アプリのように ひらける。いちど ひらいた あとは、でんぱが なくても みられる（この ブラウザの中だけに のこる）</li>
@@ -434,11 +545,16 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>農作物：「作物統計調査」（農林水産省）（{a(YASAI_URL, "令和7年産 野菜生産出荷統計")}、{a(KAJU_URL, "令和7年産 果樹生産出荷統計")}、{a(FUTSU_URL, "令和7年産 作物統計（普通作物・飼料作物・工芸農作物）")}、e-Stat、2026年12月23日取得）を加工して作成（都道府県ごとに1位の品目を抜き出した）。{a(ESTAT_TERMS, "e-Stat 利用規約")}、{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
 <li>郷土料理：{a(HYAKU_URL, "農林水産省「農山漁村の郷土料理百選」")}、{a(UCHI_URL, "農林水産省「うちの郷土料理」")}（2026年12月23日に利用）。料理名と読みだけを使い、写真や文章は使っていない。{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
 <li>工業：「2025年経済構造実態調査（製造業事業所調査）地域別統計表」（経済産業省・総務省）（{a(METI_URL)}、2026年12月23日取得）を加工して作成（都道府県ごとに1位の産業中分類を抜き出した）。{a(METI_TERMS, "経済産業省 利用規約（公共データ利用規約 第1.0版 に準拠）")}</li>
-<li>え：このページの地図・形・アイコンは、すべて作成者が上の国土数値情報から描いた図です（国旗の画像は上のとおり）。絵文字は端末の文字（フォント）で表示しています。写真・人物・車のナンバーなど、個人がわかるものは使っていません</li>
+<li>え：このページの地図・形・アイコンは、すべて作成者が上の国土数値情報と Natural Earth から描いた図です（国旗の画像は上のとおり）。絵文字は端末の文字（フォント）で表示しています。写真・人物・車のナンバーなど、個人がわかるものは使っていません</li>
 <li>国の一覧・地域・首都・国名：出典：外務省ウェブサイト（{a(AREA_IDX)}、各地域のページ、各国の「基礎データ」のページ）、キッズ外務省（{a(KIDS_BASIC)}、{a(KIDS_KOKKI)}、{a(KIDS_SCHOOL_CN)}）（2026年12月24日に利用）。国名・首都を抜き出し、子ども向けの国名と首都の行は作成者が作成。{a(MOFA_TERMS, "外務省「法的事項」")}（公共データ利用規約 第1.0版）</li>
 <li>漢字の読み：{a(JOYO_URL, "文化庁「常用漢字表」（平成22年内閣告示第2号）")}（2026年12月23日取得）、{a(TOUBEN_URL, "衆議院「日本国号に関する質問主意書」に対する答弁書（内閣衆質171第570号）")}（2026年12月24日に確認）</li>
 <li>日本の国旗：{a(LAW_URL, "「国旗及び国歌に関する法律」（e-Gov 法令検索）")}（e-Gov 法令API で2026年12月23日取得）。{a(EGOV_TERMS, "e-Gov 利用規約")}</li>
 <li>外国の国旗：Wikimedia Commons（上の「こっき」の表のファイルとライセンス）</li>
+<li>国の面積・人口・農業生産量：「世界の統計2026」（総務省統計局）（{a(SEKAI_URL)}、表2-4・表4-3 の Excel、{a(SEKAI_PDF, "PDF")}、2026年12月23日取得）を加工して作成（国ごとの値を抜き出し、順位と日本との比をつけた）。{a(STAT_TERMS, "統計局ホームページの利用規約")}</li>
+<li>国のことば・主要産業・通貨：出典：外務省ウェブサイト（各国の「基礎データ」のページ、2026年12月24日に利用）。あいさつ：出典：外務省ウェブサイト（{a(KIDS_AISATSU)}）。国旗の色・シンボルの分類：出典：外務省ウェブサイト（{a(KIDS_KOKKI)}）。欄の文を抜き出し、子ども向けの行は作成者が作成。{a(MOFA_TERMS, "外務省「法的事項」")}</li>
+<li>世界地図・国の形：Made with Natural Earth（{a(NE_TERMS, "パブリックドメイン")}）。千島列島・南樺太の扱い：{a(KURIL_URL, "衆議院 答弁書（内閣衆質164第22号）")}</li>
+<li>特産果樹：「令和5年産 特産果樹生産動態等調査」（農林水産省）（{a(TOKU_URL, "e-Stat")}、2026年12月23日取得）を加工して作成（品目ごとに1位の県を抜き出した）。{a(ESTAT_TERMS, "e-Stat 利用規約")}、{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
+<li>日本の通貨の単位：{a(TSUKA_URL, "「通貨の単位及び貨幣の発行等に関する法律」（e-Gov 法令検索）")}（2026年12月24日に確認）。{a(EGOV_TERMS, "e-Gov 利用規約")}</li>
 <li>文字：Zen Maru Gothic（Google Fonts、SIL Open Font License 1.1）</li>
 </ul>
 <h4>取得した ファイル（GitHub Actions で国の サイトから取得）</h4><ul>{prov_rows()}</ul>
@@ -453,6 +569,8 @@ out = (tpl.replace('__P__', json.dumps(P, ensure_ascii=False, separators=(',', '
           .replace('__JMVB__', f'0 0 {W:g} {H}').replace('__JMMVB__', ' '.join(map(str, mvb)))
           .replace('__C__', json.dumps(WC, ensure_ascii=False, separators=(',', ':')))
           .replace('__WR__', json.dumps(WRG, ensure_ascii=False, separators=(',', ':')))
+          .replace('__WM__', json.dumps(WMOUT, ensure_ascii=False, separators=(',', ':')))
+          .replace('__WJA__', str(W2['JA'])).replace('__WJP__', str(W2['JP']))
           .replace('__ADULT__', ADULT))
 assert '__' not in out.replace('__proto__', ''), [l for l in out.split('\n') if '__' in l][:3]
 open(f'{OUTDIR}/index.html', 'w').write(out)

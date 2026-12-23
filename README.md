@@ -14,8 +14,8 @@
 - `img/` … アプリのアイコンと `app.webmanifest`（ホーム画面に追加したとき用）、`img/f/` … 国旗の画像（WebP）
 - `sw.js` … 一度見たページをオフラインでも開けるようにするためのファイル（GitHub Pages で開いたときだけ有効）
 - `tools/`・`.github/workflows/fetch-sources.yml` … 一次資料を国のサイトから取得し、地図を都道府県ごとにまとめて簡略化する GitHub Actions。結果は `sources` ブランチに置く
-- `tools/fetch_world.sh`・`tools/flags.py`・`.github/workflows/fetch-world.yml` … 国旗（Wikimedia Commons）・常用漢字表・国旗及び国歌に関する法律を取得する GitHub Actions。結果は `sources-world` ブランチに置く（外務省のサイトは Actions から取れないため、ブラウザで読んで `build/world_*.tsv` に書き写した）
-- `build/` … `sources`・`sources-world` ブランチの資料から `index.html` を作るスクリプト（`build_data.py`→`build_geo.py`→`build_facts.py`→`build_kyodo.py`→`build_world.py`→`build_page.py` の順。`world_regions.tsv`＝外務省「国・地域」の地域と国、`world_kids.tsv`＝キッズ外務省の国名の表、`world_capitals.tsv`＝各国の基礎データの首都。`regions.json`＝10地方、`hyakusen.json`＝郷土料理百選の表を書き写したもの、`kyodo_yomi.json`＝料理名の読みと確かめたページ）
+- `tools/fetch_world.sh`・`tools/fetch_more.sh`・`tools/flags.py`・`.github/workflows/fetch-world.yml` … 国旗（Wikimedia Commons）・常用漢字表・国旗及び国歌に関する法律・「世界の統計2026」・特産果樹生産動態等調査・Natural Earth（日本の立場の版。mapshaper で軽くする）を取得する GitHub Actions。結果は `sources-world` ブランチに置く（外務省のサイトは Actions から取れないため、ブラウザで読んで `build/world_*.tsv` に書き写した）
+- `build/` … `sources`・`sources-world` ブランチの資料から `index.html` を作るスクリプト（`build_data.py`→`build_geo.py`→`build_facts.py`→`build_kyodo.py`→`build_world.py`→`build_world2.py`（国の面積・人口・農業生産量の1位・言語・主要産業・通貨・あいさつ）→`build_wmap.py`（世界地図と国の形）→`build_kaju.py`（特産果樹の1位）→`build_page.py` の順。`wdata/`＝外務省の基礎データの欄・キッズ外務省のあいさつと国旗の分類を書き写したもの。`world_regions.tsv`＝外務省「国・地域」の地域と国、`world_kids.tsv`＝キッズ外務省の国名の表、`world_capitals.tsv`＝各国の基礎データの首都。`regions.json`＝10地方、`hyakusen.json`＝郷土料理百選の表を書き写したもの、`kyodo_yomi.json`＝料理名の読みと確かめたページ）
 
 ## 出典
 
@@ -33,5 +33,10 @@
 - 漢字の読み：文化庁「常用漢字表」（平成22年内閣告示第2号）、衆議院 質問第570号に対する答弁書（日本＝にほん）
 - 日本の国旗：「国旗及び国歌に関する法律」（平成十一年法律第百二十七号）別記第一の寸法で作成
 - 外国の国旗：Wikimedia Commons（ファイル名・ライセンス・作者はページの「おとなへ」の「こっき」の表）
+- 国の面積・人口・農業生産量：「世界の統計2026」（総務省統計局）（https://www.stat.go.jp/data/sekai/0116.htm）表2-4・表4-3 を加工して作成
+- 国のことば・主要産業・通貨：出典：外務省ウェブサイト（各国の基礎データ）。あいさつ・国旗の色と模様の分類：出典：外務省ウェブサイト（キッズ外務省「世界のあいさつ」「世界の国旗」）
+- 世界地図・国の形：Made with Natural Earth（ne_10m_admin_0_countries_jpn、パブリックドメイン）。日本は国土数値情報。千島列島・南樺太は衆議院 質問第22号（第164回国会）に対する答弁書により灰色
+- 特産果樹：「令和5年産 特産果樹生産動態等調査」（農林水産省、e-Stat）を加工して作成
+- 日本の通貨の単位：「通貨の単位及び貨幣の発行等に関する法律」第2条
 
 くわしい出典・取得日・加工の内容は、ページの「おとなへ」にあります。このページは国や都道府県・外国の政府が作ったものではありません。
