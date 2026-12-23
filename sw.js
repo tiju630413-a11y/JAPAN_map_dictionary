@@ -1,5 +1,5 @@
 // ちず ずかん: いちど みた ページと えを この ブラウザに のこし、でんぱが なくても ひらけるように する
-const V = 'cz-202612232148';
+const V = 'cz-202612232330';
 const CORE = ['./', 'index.html', 'img/app.webmanifest', 'img/icon-192.png', 'img/icon-512.png', 'img/icon.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

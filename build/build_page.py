@@ -1,13 +1,63 @@
-"""data.json と geo.json と template.html から index.html を作る。
-使い方: python3 build_page.py <出力フォルダ> <PROVENANCE.tsv>
+"""data.json・geo.json・facts.json と template.html から index.html を作る。
+使い方: python3 build_page.py <出力フォルダ> <PROVENANCE.tsv> [sourcesのフォルダ]
 """
-import csv, html, json, sys
+import csv, html, json, os, re, subprocess, sys
 
 OUTDIR, PROVF = sys.argv[1], sys.argv[2]
+SRC = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(os.path.abspath(PROVF))
+HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open('data.json'))
 G = json.load(open('geo.json'))
+FX = json.load(open('facts.json'))
+RJ = json.load(open(os.path.join(HERE, 'regions.json')))
 PREF = D['PREF']
 PROV = {r['file']: r for r in csv.DictReader(open(PROVF), delimiter='\t')}
+
+# ---------- 地方（総務省統計局 家計調査の10地方）を PDF の文字で確かめる ----------
+kt = subprocess.run(['pdftotext', '-layout', f'{SRC}/raw/facts/kakei2025_gaiyou.pdf', '-'], capture_output=True, text=True).stdout
+seg = kt[kt.index('ア 地方'):kt.index('の10地方')]
+PNAMES = [PREF[pc]['n'] for pc in sorted(PREF)]
+tok = re.findall('(' + '|'.join([r['n'] + '･+' for r in RJ['R']] + sorted(PNAMES, key=len, reverse=True)) + ')', seg)
+got, cur = {}, None
+for t in tok:
+    if '･' in t:
+        cur = t.rstrip('･'); got[cur] = []
+    else:
+        got[cur].append(t)
+for R in RJ['R']:
+    assert got[R['n']] == [PREF[pc]['n'] for pc in R['pcs']], (R['n'], got.get(R['n']))
+assert len(got) == 10
+
+# ---------- 地方の地図の名前の位置（重ならないように作成者のプログラムで選ぶ） ----------
+def short(p):
+    return p['k'] if p['t'] == '道' else re.sub('(けん|ふ|と)$', '', p['k'])
+def place_labels(R):
+    x0, y0, w, h = G['RB'][R['k']]
+    fs = w * 0.046
+    placed, out = [], {}
+    order = sorted(R['pcs'], key=lambda pc: G['LP'][pc][2])   # 小さい形から先に置く
+    for pc in order:
+        txt = short(PREF[pc])
+        best = None
+        for scale in (1.0, 0.84, 0.72):
+            f = fs * scale
+            bw, bh = len(txt) * f * 1.0 + f * 0.3, f * 1.25
+            for x, y, d in G['LPC'][pc]:
+                bx = (x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2)
+                ov = sum(max(0, min(bx[2], q[2]) - max(bx[0], q[0])) * max(0, min(bx[3], q[3]) - max(bx[1], q[1])) for q in placed)
+                outside = max(0, x0 - bx[0]) + max(0, bx[2] - (x0 + w)) + max(0, y0 - bx[1]) + max(0, bx[3] - (y0 + h))
+                score = ov * 50 + outside * 200 - d * (2.0 if d > f * 0.6 else 0.5) - scale * f * 4
+                if best is None or score < best[0]:
+                    best = (score, x, y, f, bx, ov)
+            if best[5] == 0:
+                break
+        placed.append(best[4])
+        out[pc] = [round(best[1], 1), round(best[2], 1), round(best[3], 1)]
+    return out
+LAB = {R['k']: place_labels(R) for R in RJ['R']}
+REG = {R['k']: R for R in RJ['R']}
+RG_OF = {pc: R['k'] for R in RJ['R'] for pc in R['pcs']}
+assert sorted(RG_OF) == sorted(PREF)
 
 N03_URL = 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html'
 MEN_URL = 'https://www.gsi.go.jp/KOKUJYOHO/MENCHO-title.htm'
@@ -41,12 +91,53 @@ PNOTE = {
     '32': f'国勢調査は「国勢調査施行規則第1条に規定する次の島」（歯舞群島、色丹島、国後島及び択捉島／島根県隠岐郡隠岐の島町にある竹島）を除く地域で行われた（{a(KOK_GAIYO, "総務省統計局「令和7年国勢調査の概要」")}）',
 }
 
+YASAI_URL = 'https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&lid=000001498449'
+KAJU_URL = 'https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&lid=000001498229'
+FUTSU_URL = 'https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&lid=000001468110'
+SAKU_URL = 'https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/index.html'
+METI_URL = 'https://www.meti.go.jp/statistics/tyo/kkj/seizo_result.html'
+KAKEI_URL = 'https://www.stat.go.jp/data/kakei/2025np/pdf/gaiyou.pdf'
+HYAKU_URL = 'https://www.maff.go.jp/j/nousin/kouryu/kyodo_ryouri/index.html'
+HYAKU_PDF = 'https://www.maff.go.jp/j/nousin/kouryu/kyodo_ryouri/attach/pdf/index-1.pdf'
+UCHI_URL = 'https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/index.html'
+MAFF_TERMS = 'https://www.maff.go.jp/j/use/link.html'
+ESTAT_TERMS = 'https://www.e-stat.go.jp/terms-of-use'
+METI_TERMS = 'https://www.meti.go.jp/main/rules.html'
+SRCNAME = {'yasai': '農林水産省「令和7年産 野菜生産出荷統計」表4', 'kaju': '農林水産省「令和7年産 果樹生産出荷統計」表3・表6', 'futsu': '農林水産省「令和7年産 作物統計（普通作物・飼料作物・工芸農作物）」'}
+
 def capnote(p):
     pc = p['c']
     if pc == '13':
         return (f'新宿区（しんじゅくく）。東京都「東京都庁の位置を定める条例」（昭和60年10月1日 条例第71号）は、地方自治法第4条第1項にもとづき、都庁の位置を「東京都新宿区西新宿二丁目」と定めている（{a(TOKYO_URL, "東京都政策企画局の掲載ページ")}で確認。法的効力があるのは東京都例規集の日本語の条例）。'
                 f'総務省統計局「小売物価統計調査 価格調査及び家賃調査の調査市町村（2025年1月現在）」の「都道府県庁所在市」の欄では、東京都は「区部」。読みは総務省「全国地方公共団体コード」の新宿区のカナ')
     return (f'{p["cap"]}（{p["capk"]}）。総務省統計局「小売物価統計調査 価格調査及び家賃調査の調査市町村（2025年1月現在）」の「都道府県庁所在市」の欄による。読みは総務省「全国地方公共団体コード」（令和6年1月1日更新）のカナをひらがなにしたもの')
+
+KY = json.load(open('kyodo.json')) if os.path.exists('kyodo.json') else {}
+def oku(v):  # 百万円 → 「○兆○億円」
+    o = round(v / 100)
+    c, r = divmod(o, 10000)
+    return (f'{c}兆' if c else '') + (f'{r:,}億円' if r else '円')
+def fnote(pc):
+    out = []
+    cr = FX['crops'].get(pc, [])
+    if cr:
+        def one(c):
+            what = c['what'] if c['src'] == 'futsu' else '収穫量'
+            how = {'zenkoku': '全国調査', 'shusan': '主産県調査（調べていない県をすべて合わせても1位の県より少ない）', 'kago_oki': '調査は鹿児島県と沖縄県だけ'}[c['scope']]
+            if c['src'] == 'kaju':
+                how += '。農林水産省の都道府県順位の表で1位'
+            if c['item'] == '茶':
+                how += '。生葉収穫量でも1位'
+            return f'{c["item"]}（{what} {c["v"]:,.0f} t、{SRCNAME[c["src"]]}。{how}）'
+        out.append(f'<dt>とれる もの</dt><dd>収穫量が全国で1位の品目：{"、".join(one(c) for c in cr)}。子ども向けの名前は作成者が言いかえたもの。カードには、作成者が決めた順で3つまで出す</dd>')
+    ky = KY.get(pc)
+    if ky:
+        names = '、'.join(d['n'] for d in ky)
+        hid = [d['n'] for d in ky if not d['ok']]
+        out.append(f'<dt>りょうり</dt><dd>農林水産省「農山漁村の郷土料理百選」（平成19年12月選定）の{PREF[pc]["n"]}の料理：{names}（パンフレットの一覧表の順）。読みがなは同じ省の「うちの郷土料理」の料理のページなどで確かめた{("。読みを確かめられなかった " + "、".join(hid) + " は、カードの子ども向けの行には出していない") if hid else ""}</dd>')
+    ind = FX['ind'][pc]
+    out.append(f'<dt>こうじょう</dt><dd>製造品出荷額等がいちばん多い産業中分類は「{ind["name"]}」（{oku(ind["v"])}、この都道府県の製造業の {ind["share"]}%。2位は{ind["second"]}）。2024年の1年間の値。経済産業省・総務省「2025年経済構造実態調査（製造業事業所調査）」地域別統計表 第1表（全事業所、2026年7月29日公表）。子ども向けの言いかえは作成者による。秘匿された値があっても1位がかわらないことを確かめた</dd>')
+    return ''.join(out)
 
 P = []
 for pc in sorted(PREF):
@@ -55,9 +146,18 @@ for pc in sorted(PREF):
     e = {'c': pc, 'n': p['n'], 'k': p['k'], 't': p['t'], 'cap': p['cap'], 'capk': p['capk'],
          'area': p['area'], 'aref': 1 if p['aref'] else 0, 'ar': p['arank'], 'pop': p['pop'], 'pr': p['prank'],
          'col': G['COL'][pc], 'ring': G['RING'][pc], 'm': c['main'], 'ti': c['tile'], 'map': G['MAP'][pc], 'md': G['MAPDOTS'].get(pc, []),
-         'capnote': capnote(p)}
+         'capnote': capnote(p), 'rg': RG_OF[pc], 'nb': sorted(G['NB'].get(pc, {})), 'lp': G['LP'][pc],
+         'tk': c['tk'], 'akm': c['akm'], 'ac': p['_a']}
     if 'all' in c:
         e['a'] = c['all']
+    cr = FX['crops'].get(pc, [])
+    if cr:
+        e['cr'] = [{'t': x['t'], 'e': x['e']} for x in cr]
+    ky = [d for d in KY.get(pc, []) if d['ok']]
+    if ky:
+        e['fd'] = [{'h': d.get('h') or d['n']} for d in ky]
+    e['ind'] = {'t': FX['ind'][pc]['t'], 'e': FX['ind'][pc]['e']}
+    e['fnote'] = fnote(pc)
     if pc in ANOTE:
         e['anote'] = ANOTE[pc]
     if pc in PNOTE:
@@ -85,7 +185,7 @@ symm += '<g style="fill:currentColor;stroke:currentColor;stroke-width:4px;stroke
 def table_rows():
     rows = []
     for e in P:
-        rows.append(f'<tr><td>{e["c"]}</td><td>{e["n"]}</td><td>{e["area"]}{"＊" if e["aref"] else ""}</td><td>{e["ar"]}</td><td>{e["pop"]:,}</td><td>{e["pr"]}</td><td>{"新宿区" if e["c"]=="13" else e["cap"]}</td></tr>')
+        rows.append(f'<tr><td>{e["c"]}</td><td>{e["n"]}</td><td>{REG[e["rg"]]["n"]}</td><td>{e["area"]}{"＊" if e["aref"] else ""}</td><td>{e["ar"]}</td><td>{e["pop"]:,}</td><td>{e["pr"]}</td><td>{"新宿区" if e["c"]=="13" else e["cap"]}</td></tr>')
     return ''.join(rows)
 
 def prov_rows():
@@ -106,14 +206,18 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <div class="tmins" id="tmins" role="group" aria-label="じかん"><button data-min="5">5ふん</button><button data-min="10">10ぷん</button><button data-min="15">15ふん</button><button data-min="20">20ぷん</button><button data-min="30">30ぷん</button></div>
 <div class="trow"><button class="tgo" id="tstart">スタート</button><button class="tno" id="tstop">とめる</button><button class="tno" id="setclose">せっていを とじる</button></div>
 <p class="tstat" id="tstat" aria-live="polite"></p>
+<h4>うちの けん</h4>
+<p class="anote">えらぶと、日本地図と いちらんに 🏠 が出て、カードに「うちの けんより ひろくて、ひとが おおい よ」のような くらべる一言が出ます。クイズ「どっち？」にも よく出ます。このブラウザの中だけに残り、どこにも送りません。</p>
+<select class="hsel" id="homesel" aria-label="うちの けん"><option value="">えらばない</option>{''.join(f'<option value="{e["c"]}">{e["c"]} {e["n"]}</option>' for e in P)}</select>
+<p class="tstat" id="homestat" aria-live="polite"></p>
 </div>
 </section>
-<nav class="atoc" aria-label="もくじ"><button data-a="a-zentai">ぜんたい</button><button data-a="a-chizu">ちず</button><button data-a="a-menseki">めんせき</button><button data-a="a-jinko">じんこう</button><button data-a="a-kencho">けんちょう</button><button data-a="a-ichiran">いちらん表</button><button data-a="a-tsukai">つかいかた</button><button data-a="a-src">出典</button></nav>
+<nav class="atoc" aria-label="もくじ"><button data-a="a-zentai">ぜんたい</button><button data-a="a-chizu">ちず</button><button data-a="a-chiho">ちほう</button><button data-a="a-tonari">となり</button><button data-a="a-yumei">ゆうめいな もの</button><button data-a="a-quiz">クイズ</button><button data-a="a-menseki">めんせき</button><button data-a="a-jinko">じんこう</button><button data-a="a-kencho">けんちょう</button><button data-a="a-ichiran">いちらん表</button><button data-a="a-tsukai">つかいかた</button><button data-a="a-src">出典</button></nav>
 <div class="in">
 <section class="acat" id="a-zentai"><h3>ぜんたい</h3>
 <h4>きまり</h4><ul>
-<li>国（国土交通省・国土地理院・総務省）の公式資料と、都の条例で確かめられたことだけを載せる。確かめられないことは載せない</li>
-<li>子ども向けの一言は、確かめた事実（都道府県庁のある市区）だけを、作成者がひらがなで言い換えたもの</li>
+<li>国（国土交通省・国土地理院・総務省・農林水産省・経済産業省）の公式資料と、都の条例で確かめられたことだけを載せる。確かめられないことは載せない</li>
+<li>子ども向けの一言は、確かめた事実（都道府県庁のある市区、収穫量1位の農作物、郷土料理百選の料理、製造品出荷額がいちばん多い産業）だけを、作成者がひらがなで言い換えたもの。漢字には ふりがなを つける。ふりがなを公式の資料で確かめられない料理名は、子ども向けの行には出さない</li>
 <li>このページは、国や都道府県が作ったものではありません</li>
 </ul>
 <h4 class="done">たしかめた こと（2026年12月23日）</h4><ul>
@@ -121,10 +225,15 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>面積は国土地理院の面積調（令和8年10月1日時点、令和8年12月18日公表）のCSVの値と、同じ面積調の参考資料「都道府県別面積の順位」の値・順位・＊印が、47都道府県すべてで一致することを確かめた</li>
 <li>人口は令和7年国勢調査 人口等基本集計 第1-1表の値。47都道府県の合計が全国の人口（{D["JAPAN_POP"]:,} 人）と一致することを確かめた</li>
 <li>都道府県庁所在地は、総務省統計局の資料の「都道府県庁所在市」の欄で47都道府県すべてを確認。東京都は条例で新宿区と確認</li>
+<li>地方の分け方（10地方）は、家計調査の概要（PDF）の文字から47都道府県すべての所属を読みとり、このページの分け方と一致することを確かめた</li>
+<li>農作物の1位は、表の値から作成者が並べたもの。果樹は農林水産省の「都道府県順位」の表の1位と一致することを確かめた。主産県（調査の対象の県）だけの品目は、全国の値から見て、調べていない県が1位になることがないものだけを載せた</li>
+<li>工業は、秘匿（X など）された値を全部ほかの1つの業種に足しても1位がかわらないことを、47都道府県すべてで確かめた</li>
 </ul>
 <h4 class="todo">まだ たしかめて いない こと</h4><ul>
 <li>各道府県の「庁の位置を定める条例」は、東京都のもの以外は一つずつ見ていない（統計局の資料による）</li>
-<li>地方区分（「東北」「関東」など）は、法令で一つに決まっていないため載せていない</li>
+<li>地方の分け方は法令で一つに決まっていない。このページは統計局の家計調査の10地方を使っている（学校で習う8地方区分とはちがう）</li>
+<li>郷土料理百選は平成19年（2007年）の選定。その後の変化は反映していない</li>
+<li>農作物の1位がない都道府県は、使った品目（下の「ゆうめいな もの」）の中に1位がないだけで、作物そのものがないという意味ではない</li>
 </ul>
 </section>
 <section class="acat" id="a-chizu"><h3>ちず（都道府県の形）</h3>
@@ -138,6 +247,39 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>国土数値情報では、境界が決まっていない所は暫定の境界線で描かれている（{a(BOUND_URL, "暫定境界線一覧")}）。所属未定地は都道府県コードで各都道府県の形に入れた</li>
 </ul>
 </section>
+<section class="acat" id="a-chiho"><h3>ちほう（地方の分け方）</h3><ul>
+<li>{a(KAKEI_URL, "総務省統計局「家計調査年報（家計収支編）2025年 家計調査の概要」")}の「地方」の区分（10地方）を使った：{"／".join(R["n"] + "（" + "・".join(PREF[pc]["n"] for pc in R["pcs"]) + "）" for R in RJ["R"])}</li>
+<li>この区分では、山梨県と長野県は「関東」、新潟県は「北陸」、静岡県は「東海」に入る。学校で習う8地方区分や、国のほかの統計の区分とはちがう</li>
+<li>「いちらん」の上の「ちほう」のタブで、その地方の都道府県だけを地図とカードで見られる。地方の地図は、その地方のまわりを大きくしたもので、沖縄は左上の枠の中を大きくしている</li>
+</ul></section>
+<section class="acat" id="a-tonari"><h3>となり（となりの けん）</h3><ul>
+<li>陸の境界線を接している都道府県。{a(N03_URL, "「国土数値情報（行政区域データ）」")}を都道府県ごとにまとめ、約200 m の間隔に簡略化した線（0.2 km² 未満の島を除く）で、2つの都道府県が共有する境界線を作成者が数えた。全部で {sum(len(v) for v in G["NB"].values()) // 2} 組</li>
+<li>海をへだてたもの（たとえば 兵庫県と徳島県）は入れていない。岡山県と香川県は、瀬戸内海の井島（石島）の上に陸の境界線があるため「となり」に入る</li>
+<li>北海道と沖縄県は、陸でとなりあう都道府県がない</li>
+</ul></section>
+<section class="acat" id="a-yumei"><h3>ゆうめいな もの</h3>
+<h4>とれる もの（農作物の収穫量1位）</h4><ul>
+<li>農林水産省「作物統計調査」の令和7年産の確報：{a(YASAI_URL, "野菜生産出荷統計（e-Stat、2026年12月22日公開）")}の表4（都道府県・品目別）、{a(KAJU_URL, "果樹生産出荷統計（e-Stat、2026年12月22日公開）")}の表3・表6（都道府県順位）、{a(FUTSU_URL, "作物統計（普通作物・飼料作物・工芸農作物）")}の都道府県別の表</li>
+<li>使った品目（カードに出す順）：{"、".join(FX["order"])}。茶は荒茶生産量（生葉収穫量でも同じ県が1位）、水稲は主食用の収穫量</li>
+<li>野菜は令和7年産が全国調査の年。果樹・かんしょ・茶・小豆・いんげん・らっかせい・こんにゃくいもは主産県（直近の全国調査で作付面積の上位、全国のおおむね8割までの県など）だけを調べている。さとうきびは鹿児島県と沖縄県だけを調べている</li>
+<li>主産県だけの品目も、全国の値から表の県の値を引いた残り（調べていない県をすべて合わせた量）が1位の県より少ないことを確かめ、1位がかわらないものだけを載せた（全品目で確かめた）</li>
+<li>1位の県だけの調査になっている品目（てんさい＝北海道、パインアップル＝沖縄県、い＝熊本県）は、くらべられないので入れていない</li>
+<li>1位がない都道府県：{"、".join(PREF[pc]["n"] for pc in sorted(PREF) if pc not in FX["crops"])}（使った品目の中に1位がない）</li>
+</ul>
+<h4>りょうり（郷土料理）</h4><ul>
+<li>{a(HYAKU_URL, "農林水産省「農山漁村の郷土料理百選」")}（平成19年12月に農林水産省が選定、99品）。{a(HYAKU_PDF, "パンフレット（分割版1）")}の「農山漁村の郷土料理百選 一覧」の表から、作成者が書き写した</li>
+<li>読みがなは、同じ省の{a(UCHI_URL, "「うちの郷土料理」")}の料理のページの見出し（例：「いちご煮（いちごに）」）と、百選の表にある読み（治部（じぶ）煮 など）で確かめた。確かめられなかった料理は、カードの子ども向けの行には出さず、「おとなの かたへ」にだけ書いた</li>
+</ul>
+<h4>こうじょう（工業）</h4><ul>
+<li>{a(METI_URL, "経済産業省・総務省「2025年経済構造実態調査（製造業事業所調査）」")}地域別統計表 第1表（全事業所、2026年7月29日公表）。2024年1年間の製造品出荷額等が、その都道府県でいちばん多い産業中分類</li>
+<li>子ども向けの言いかえ（作成者による）：{"、".join(f"{v[0]}＝{k}" for k, v in sorted({FX["ind"][pc]["name"]: (FX["ind"][pc]["t"],) for pc in FX["ind"]}.items(), key=lambda x: x[1]))}</li>
+<li>金額で比べたもので、つくった数や重さではない</li>
+</ul></section>
+<section class="acat" id="a-quiz"><h3>クイズ</h3><ul>
+<li>「どれ？」：名前を聞いて、2〜4まいの絵から えらぶ。「なあに？」：絵を見て名前をあてる</li>
+<li>「どこ？」：名前を聞いて、地図の都道府県をタップする。「ちほうで」は その都道府県の地方（上の10地方）のあたりを大きく見せる（北海道と沖縄県は日本全体）。2回まちがえると、こたえの場所に赤い輪が出る</li>
+<li>「どっち？」：2つの都道府県の形を、同じ縮尺（それぞれの形の縮尺から1 km あたりの大きさをそろえた）で並べ、大きいほうをえらぶ。こたえは国土地理院の面積で決め、面積が1.5倍以上ちがい、かつ描いた形の大きさの順も同じ組だけを出す。遠くの島は描いていない場合がある</li>
+</ul></section>
 <section class="acat" id="a-menseki"><h3>めんせき</h3><ul>
 <li>{a(MEN_URL, "国土地理院「令和8年全国都道府県市区町村別面積調（10月1日時点）」")}（令和8年12月18日公表、国土地理院技術資料 E2-No.94）。値は{a(MEN_CSV, "CSV")}、順位は{a(MEN_RANK, "参考資料「都道府県別面積の順位」")}による</li>
 <li>面積調の説明：電子国土基本図の海岸線と行政界で囲まれた地域の面積。海岸線は満潮時の水涯線で、河川・湖沼は陸にふくむ</li>
@@ -156,15 +298,17 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>読みは{a(CODE_URL, "総務省「全国地方公共団体コード」")}（令和6年1月1日更新）のカナを、作成者がひらがなに直したもの</li>
 </ul></section>
 <section class="acat" id="a-ichiran"><h3>いちらん表</h3>
-<div class="tscroll"><table><thead><tr><th>コード</th><th>都道府県</th><th>面積 km²</th><th>順位</th><th>人口</th><th>順位</th><th>庁の所在地</th></tr></thead><tbody>{table_rows()}</tbody></table></div>
+<div class="tscroll"><table><thead><tr><th>コード</th><th>都道府県</th><th>地方</th><th>面積 km²</th><th>順位</th><th>人口</th><th>順位</th><th>庁の所在地</th></tr></thead><tbody>{table_rows()}</tbody></table></div>
 </section>
 <section class="acat" id="a-tsukai"><h3>つかいかた（3さい5かげつ むけに したこと）</h3><ul>
 <li>子どもが見る一言は ひらがなだけ。漢字の名前には ふりがなを つけた。音は出ない</li>
-<li>ひらくと「いちらん」。上の日本地図の都道府県をタップすると、その都道府県のカードが ひらく。地図が小さいときは、2本の指で ひろげて タップできる</li>
+<li>ひらくと「いちらん」。上の日本地図の都道府県をタップすると、その都道府県のカードが ひらく。地図が小さいときは、2本の指で ひろげるか、上の「ちほう」のタブ（とうほく・かんとう など）で その地方だけを大きく見る</li>
+<li>カードの「となりの けん」の ボタンを おすと、となりの都道府県の カードに うつる</li>
 <li>「カード」で 1まいずつ、横に スワイプで となりの カードへ。「おおきく」で 1まいを がめんいっぱいに出す（おとな向けの説明は かくれる。左上の ✕ で もどる）</li>
 <li>島が遠くにある都道府県（青森県・東京都・石川県・島根県・長崎県・鹿児島県・沖縄県）は、絵を タップすると「しまも ぜんぶ」の絵に かわる</li>
 <li>カードの ☆ を おすと「すき」に あつまる。この ブラウザの中だけに おぼえる</li>
-<li>「クイズ」の「どれ？」は、名前を きいて 2〜4まいの絵から えらぶ（「かたち」か「ちず」を えらべる）。「なあに？」は 絵を見て 名前を あてる</li>
+<li>「クイズ」は4つ。「どれ？」は 名前を きいて 2〜4まいの絵から えらぶ（「かたち」か「ちず」を えらべる）。「なあに？」は 絵を見て 名前を あてる。「どこ？」は 地図を タップ、「どっち？」は 大きいほうを えらぶ</li>
+<li>「せってい」で「うちの けん」を えらぶと、地図に 🏠 が出て、カードで うちの けんと くらべられる</li>
 <li>スマホの「もどる」で、まえに みていた がめんに もどる</li>
 <li>GitHub Pages で ひらいた ページは、ホーム画面に追加すると アプリのように ひらける。いちど ひらいた あとは、でんぱが なくても みられる（この ブラウザの中だけに のこる）</li>
 </ul></section>
@@ -175,7 +319,11 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 <li>都道府県庁所在市：{a(SHI_URL, "総務省統計局「小売物価統計調査 価格調査及び家賃調査の調査市町村（2025年1月現在）」")}（2026年12月23日に利用）</li>
 <li>東京都庁の位置：{a(TOKYO_URL, "東京都「東京都庁の位置を定める条例」（東京都政策企画局 主な東京都条例の英訳）")}（2026年12月23日に確認）</li>
 <li>名前・読み・コード：{a(CODE_URL, "総務省「全国地方公共団体コード」")}（令和6年1月1日更新、2026年12月23日取得）</li>
-<li>え：このページの地図・形・アイコンは、すべて作成者が上の国土数値情報から描いた図です。写真・人物・車のナンバーなど、個人がわかるものは使っていません</li>
+<li>地方の区分：{a(KAKEI_URL, "総務省統計局「家計調査年報（家計収支編）2025年 家計調査の概要」")}（2026年12月23日取得）。{a(STAT_TERMS, "統計局ホームページの利用規約")}</li>
+<li>農作物：「作物統計調査」（農林水産省）（{a(YASAI_URL, "令和7年産 野菜生産出荷統計")}、{a(KAJU_URL, "令和7年産 果樹生産出荷統計")}、{a(FUTSU_URL, "令和7年産 作物統計（普通作物・飼料作物・工芸農作物）")}、e-Stat、2026年12月23日取得）を加工して作成（都道府県ごとに1位の品目を抜き出した）。{a(ESTAT_TERMS, "e-Stat 利用規約")}、{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
+<li>郷土料理：{a(HYAKU_URL, "農林水産省「農山漁村の郷土料理百選」")}、{a(UCHI_URL, "農林水産省「うちの郷土料理」")}（2026年12月23日に利用）。料理名と読みだけを使い、写真や文章は使っていない。{a(MAFF_TERMS, "農林水産省「リンクについて・著作権」（公共データ利用規約 第1.0版 に準拠）")}</li>
+<li>工業：「2025年経済構造実態調査（製造業事業所調査）地域別統計表」（経済産業省・総務省）（{a(METI_URL)}、2026年12月23日取得）を加工して作成（都道府県ごとに1位の産業中分類を抜き出した）。{a(METI_TERMS, "経済産業省 利用規約（公共データ利用規約 第1.0版 に準拠）")}</li>
+<li>え：このページの地図・形・アイコンは、すべて作成者が上の国土数値情報から描いた図です。絵文字は端末の文字（フォント）で表示しています。写真・人物・車のナンバーなど、個人がわかるものは使っていません</li>
 <li>文字：Zen Maru Gothic（Google Fonts、SIL Open Font License 1.1）</li>
 </ul>
 <h4>取得した ファイル（GitHub Actions で国の サイトから取得）</h4><ul>{prov_rows()}</ul>
@@ -185,6 +333,7 @@ ADULT = f'''<h2 id="ah">おとなの かたへ</h2>
 tpl = open('template.html').read()
 out = (tpl.replace('__P__', json.dumps(P, ensure_ascii=False, separators=(',', ':')))
           .replace('__MAP__', json.dumps(MAPD, ensure_ascii=False, separators=(',', ':')))
+          .replace('__REG__', json.dumps([{'k': R['k'], 'n': R['n'], 'r': R['r'], 'pcs': R['pcs'], 'vb': G['RB'][R['k']], 'lab': LAB[R['k']]} for R in RJ['R']], ensure_ascii=False, separators=(',', ':')))
           .replace('__JMSYM__', sym).replace('__JMMSYM__', symm)
           .replace('__JMVB__', f'0 0 {W:g} {H}').replace('__JMMVB__', ' '.join(map(str, mvb)))
           .replace('__ADULT__', ADULT))

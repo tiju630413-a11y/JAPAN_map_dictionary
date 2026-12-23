@@ -302,7 +302,9 @@ for pc in sorted(G200):
     ratio = ((bb_all[2] - bb_all[0]) * (bb_all[3] - bb_all[1])) / max(1e-9, (bb_main[2] - bb_main[0]) * (bb_main[3] - bb_main[1]))
     main = view(bb_main, G200, 1000, 1.2)
     tile = view(bb_main, G600, 300, 0.9)
+    akm = sum(p_['a'] * 111.32 * math.cos(math.radians((p_['bb'][1] + p_['bb'][3]) / 2)) * 110.57 for p_ in inc)
     ent = {'main': {k: main[k] for k in ('vb', 'd', 'dots')}, 'tile': {k: tile[k] for k in ('vb', 'd', 'dots')},
+           'tk': round(tile['k'], 4), 'akm': round(akm, 1),
            'ratio': round(ratio, 1), 'nparts': len(parts), 'nmain': len(inc), 'ndots': len(dots),
            'bb_main': [round(v, 3) for v in bb_main], 'bb_all': [round(v, 3) for v in bb_all]}
     outside = [p for p in parts if p not in inc] + [d for d in dots if not (bb_main[0] - 0.02 <= d['lon'] <= bb_main[2] + 0.02 and bb_main[1] - 0.02 <= d['lat'] <= bb_main[3] + 0.02)]
@@ -312,9 +314,80 @@ for pc in sorted(G200):
         ent['all'] = {k: allv[k] for k in ('vb', 'd', 'dots')}
     CARD[pc] = ent
 
+
+# ---------- 陸でとなりあう都道府県（境界線を共有する長さ。約200 m に簡略化した線で数える） ----------
+edges = defaultdict(set)
+for pc, polys in G200.items():
+    for poly in polys:
+        for ring in poly:
+            for a_, b_ in zip(ring, ring[1:]):
+                kk = tuple(sorted([(round(a_[0], 6), round(a_[1], 6)), (round(b_[0], 6), round(b_[1], 6))]))
+                edges[kk].add(pc)
+NBL = defaultdict(float)
+for (a_, b_), st in edges.items():
+    assert len(st) <= 2, st
+    if len(st) == 2:
+        x_, y_ = sorted(st)
+        c_ = math.cos(math.radians((a_[1] + b_[1]) / 2))
+        NBL[(x_, y_)] += math.hypot((a_[0] - b_[0]) * 111.32 * c_, (a_[1] - b_[1]) * 110.57)
+NB = defaultdict(dict)
+for (x_, y_), l_ in NBL.items():
+    NB[x_][y_] = round(l_, 1); NB[y_][x_] = round(l_, 1)
+
+# ---------- 名前を置く点（日本地図の座標。いちばん大きな島の中で、ふちから いちばん遠い点） ----------
+LP = {}
+LPC = {}
+for pc, polys in G1500.items():
+    big = max(polys, key=lambda p_: poly_area_deg(p_[0]))
+    fr = which(pc, *ring_centroid(big[0]))
+    rr = np.array([proj_map(pc, x, y, fr) for x, y in big[0]])
+    mp = MPath(rr)
+    x0, y0 = rr.min(0); x1, y1 = rr.max(0)
+    cand = []
+    for gx in np.linspace(x0, x1, 44):
+        for gy in np.linspace(y0, y1, 44):
+            if not mp.contains_point((gx, gy)):
+                continue
+            # ふちまでの距離（辺までの距離をちゃんと計る）
+            a_ = rr[:-1]; b_ = rr[1:]; ab = b_ - a_
+            t_ = np.clip(((gx - a_[:, 0]) * ab[:, 0] + (gy - a_[:, 1]) * ab[:, 1]) / np.maximum((ab ** 2).sum(1), 1e-9), 0, 1)
+            px = a_[:, 0] + t_ * ab[:, 0]; py = a_[:, 1] + t_ * ab[:, 1]
+            d_ = float(np.sqrt((px - gx) ** 2 + (py - gy) ** 2).min())
+            cand.append((d_, float(gx), float(gy)))
+    cand.sort(reverse=True)
+    best = cand[0]
+    LP[pc] = [round(best[1], 1), round(best[2], 1), round(best[0], 1)]
+    keep = [c for c in cand if c[0] >= best[0] * 0.2][:60]
+    LPC[pc] = [[round(x, 1), round(y, 1), round(d, 1)] for d, x, y in keep]
+
+# ---------- 地方ごとの日本地図の切りとり（総務省統計局 家計調査の10地方） ----------
+import os
+RJ = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'regions.json')))
+RB = {}
+for R in RJ['R']:
+    if R['k'] == 'okinawa':
+        b = [SW['x'], SW['y'], SW['x'] + SW['w'], SW['y'] + SW['h']]
+    else:
+        b = None
+        for pc in R['pcs']:
+            bb = CARD[pc]['bb_main']
+            for lon, lat in ((bb[0], bb[1]), (bb[2], bb[3]), (bb[0], bb[3]), (bb[2], bb[1])):
+                x, y = proj_map(pc, lon, lat, 'MAIN')
+                b = [x, y, x, y] if b is None else [min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)]
+        w_, h_ = b[2] - b[0], b[3] - b[1]
+        pad = 0.07 * max(w_, h_)
+        b = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]
+    w_, h_ = b[2] - b[0], b[3] - b[1]
+    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    if h_ / w_ > 1.15:
+        w_ = h_ / 1.15
+    if h_ / w_ < 0.72:
+        h_ = w_ * 0.72
+    RB[R['k']] = [round(cx - w_ / 2, 1), round(cy - h_ / 2, 1), round(w_, 1), round(h_, 1)]
+
 geo = {'W': W, 'H': round(H), 'frames': {k: {kk: round(F[kk], 1) for kk in ('x', 'y', 'w', 'h')} for k, F in (('SW', SW), ('OG', OG))},
        'MAP': MAP, 'MAPMAIN': MAPMAIN, 'RING': RING, 'MAPDOTS': MAPDOTS, 'ADJ': ADJ, 'COL': COL, 'CARD': CARD,
-       'DOTS_MAP': DOTS_MAP, 'DOTS_CARD': DOTS_CARD}
+       'DOTS_MAP': DOTS_MAP, 'DOTS_CARD': DOTS_CARD, 'NB': NB, 'LP': LP, 'LPC': LPC, 'RB': RB}
 json.dump(geo, open(OUT, 'w'), ensure_ascii=False)
 print('W,H', W, round(H), geo['frames'])
 print('colors', use)
@@ -322,5 +395,6 @@ for pc in sorted(CARD):
     c = CARD[pc]
     print(pc, 'col', COL[pc], 'adj', len(ADJ.get(pc, [])), 'parts', c['nparts'], 'main', c['nmain'], 'dots', c['ndots'], 'ratio', c['ratio'], 'all' in c,
           'len', len(c['main']['d']), len(c['tile']['d']), len(MAP[pc]))
+print('neighbors', sum(len(v) for v in NB.values()) // 2, 'RB', RB)
 print('map dots', len(DOTS_MAP), 'card dots', len(DOTS_CARD))
 print('sizes: map', sum(len(v) for v in MAP.values()), 'card', sum(len(c['main']['d']) + len(c.get('all', {}).get('d', '')) for c in CARD.values()), 'tile', sum(len(c['tile']['d']) for c in CARD.values()))
