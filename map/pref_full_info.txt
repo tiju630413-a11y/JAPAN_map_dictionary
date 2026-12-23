@@ -1,0 +1,19 @@
+Allocating 14 GB of heap memory
+[info] 
+=======================
+Layer:    pref_full
+-----------------------
+Type:     polygon
+Records:  47
+Bounds:   122.93260636778973,20.422746413816014,153.98667512285874,45.55724341395245
+CRS:      +proj=longlat +ellps=GRS80
+Source:   work/pref_full.shp
+
+Attribute data
+---------+-------------
+ Field   | First value
+---------+-------------
+ N03_001 | '北海道'
+ pc      | '01'
+---------+-------------
+
