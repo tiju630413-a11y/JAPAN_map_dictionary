@@ -8,7 +8,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/**'
+      - 'tools/fetch.sh'
+      - 'tools/build-map.sh'
+      - 'tools/xlsx_dump.py'
       - '.github/workflows/fetch-sources.yml'
 
 permissions:

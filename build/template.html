@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ちず ずかん</title>
+<meta name="theme-color" content="#0b4ea2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ちずずかん">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="icon" href="img/icon.webp" type="image/webp">
+<meta name="description" content="3さいの子どもが大人といっしょに見る、日本の都道府県の図鑑。形は国土数値情報（行政区域）、面積は国土地理院の面積調、人口は令和7年国勢調査、都道府県庁所在地は総務省統計局の資料と東京都の条例で確かめたものだけを載せています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0b4ea2,#08254d);--card:light-dark(#ffffff,#10294f);--ink:light-dark(#14202e,#eef3fb);--sub:light-dark(#4a5868,#b7c4d8);--line:light-dark(#d5deea,#2a4a7c);--chip:light-dark(#eef3fa,#163563);--sea:light-dark(#dff0fb,#0c3566);--land:light-dark(#c9d3df,#3d5679);--edge:light-dark(#2f3b4a,#0b1a2e);--red:#d7141a;--blue:#0b4ea2;--go:#00a59f;
+--c0:#ff8f80;--c1:#ffd34f;--c2:#86cf73;--c3:#6fb6f2;--c4:#cf9be0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+h1,h2,h3{line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid #ffd400;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+rt{font-size:.45em;font-weight:700;letter-spacing:0}
+/* ---- 上（タイトル・タブ・みかた） ---- */
+.top{flex:none;z-index:4;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+header{padding:18px max(16px,4vw) 4px;color:#fff;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,7vw,48px);font-weight:900}
+header p{margin:0;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px max(16px,4vw) 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs:empty{display:none}
+.tab{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:76px;padding:8px 10px 6px;border-radius:20px;border:3px solid transparent;background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:15px}
+.tab[aria-selected=true]{background:#fff;color:#0b4ea2;border-color:#ffd400}
+.tab .ico{width:38px;height:38px;display:grid;place-items:center;font-size:26px;line-height:1}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px max(16px,4vw) 8px;color:#fff;flex-wrap:nowrap}
+.views{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:4px;gap:4px}
+.views button,.bigb{min-height:44px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:900;font-size:16px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.views button[aria-pressed=true]{background:#fff;color:#0b4ea2}
+.bigb{background:rgba(255,255,255,.14);padding:0 16px}
+.views svg,.bigb svg{width:20px;height:20px;flex:none}
+/* ---- 下（なかま） ---- */
+.groups{flex:none;display:flex;gap:10px;overflow-x:auto;padding:12px max(16px,4vw) 2px;scrollbar-width:none}
+.groups::-webkit-scrollbar{display:none}
+.grp{flex:none;display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 18px 6px 8px;border-radius:999px;border:3px solid transparent;background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:20px}
+.grp[aria-pressed=true]{background:#fff;color:#0b4ea2;border-color:#ffd400}
+.grp .gi{width:46px;height:46px;border-radius:50%;background:#fff;flex:none;display:grid;place-items:center;font-size:28px;line-height:1;color:#0b4ea2;overflow:hidden}
+.grp .gi.star{color:#ffb400}
+.grp .gi.inf{font-family:Georgia,serif;font-style:italic;font-weight:900}
+.grp .gi svg{width:38px;height:38px}
+/* ---- まんなか ---- */
+.app{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;order:1}
+.groups{order:2}
+.deck{position:relative;display:flex;align-items:flex-start;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(16px,4vw) 18px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{position:relative;flex:0 0 min(100%,520px);scroll-snap-align:center;background:var(--card);border-radius:28px;padding:18px 20px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 0 rgba(0,0,0,.2);content-visibility:auto;contain-intrinsic-size:auto 640px}
+.art{position:relative;border:0;padding:0;display:block;width:100%;border-radius:18px;background:var(--sea);overflow:hidden}
+.art svg.shape{display:block;width:100%;height:min(40vh,320px)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.loc{width:clamp(84px,26vw,120px);background:var(--sea);border:2px solid var(--line);border-radius:12px;padding:3px}
+.loc svg{display:block;width:100%;height:auto}
+.ring{fill:none;stroke:var(--red);stroke-width:2.5px;vector-effect:non-scaling-stroke}
+body.big .loc{display:none}
+body.big .head{grid-template-columns:1fr}
+.hint{position:absolute;right:10px;bottom:10px;background:rgba(20,32,46,.72);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px}
+.shape path{stroke:var(--edge);stroke-width:3px;paint-order:stroke;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.shape circle{stroke:var(--edge);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.f0{fill:var(--c0)}.f1{fill:var(--c1)}.f2{fill:var(--c2)}.f3{fill:var(--c3)}.f4{fill:var(--c4)}
+.name,.kid{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.kind{margin:0;color:var(--sub);font-size:15px;font-weight:700}
+.kind rt{font-size:.6em}
+.name{font-size:clamp(30px,8vw,44px);font-weight:900;line-height:1.35}
+.kid{margin:0;font-size:22px;font-weight:700;line-height:1.5;min-height:3em}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--chip);padding:0 16px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:var(--chip);border-radius:16px;padding:8px 12px;line-height:1.35}
+.st b{display:block;font-size:14px;color:var(--sub)}
+.st span{font-size:clamp(15px,4.6vw,19px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st small{display:block;font-size:13px;color:var(--sub);font-weight:700}
+details{border-top:2px dashed var(--line);padding-top:4px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--sub)}
+dl{margin:4px 0 10px;font-size:15px;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px 10px}
+dt{color:var(--sub);font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.fav{position:absolute;right:10px;top:10px;z-index:3;width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(0,0,0,.28);font-size:32px;line-height:1;color:#a9b4c2;display:grid;place-items:center;padding:0}
+.fav[aria-pressed=true]{color:#ffb400}
+.fav.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.nav{display:flex;justify-content:center;align-items:center;gap:14px;padding:0 16px 22px;color:#fff}
+.nav button{width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#0b4ea2;font-size:28px;font-weight:900;line-height:1;flex:none}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav .rnd{background:#ffd400;color:#14202e;font-size:26px}
+.count{font-weight:900;font-size:18px;min-width:4.5em;text-align:center}
+/* ---- いちらん（ちず＋タイル） ---- */
+.listv{padding:10px max(16px,4vw) 26px}
+.jmap{background:var(--card);border-radius:24px;padding:10px;box-shadow:0 8px 0 rgba(0,0,0,.18);margin:0 0 14px;max-width:820px;margin-inline:auto}
+.jmap svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.jmap .pf{cursor:pointer}
+.jmap .pf path{stroke:var(--edge);stroke-width:1.1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;paint-order:stroke}
+.jmap .pf circle{stroke:var(--edge);stroke-width:1px;vector-effect:non-scaling-stroke}
+.jmap .pf:hover path,.jmap .pf:focus path{filter:brightness(1.08)}
+.jmap .pf.tap path,.jmap .pf.tap circle{fill:#fff}
+.jmap .frm{fill:none;stroke:var(--sub);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.jmap text{fill:var(--sub);font-size:28px;font-weight:700;font-family:inherit}
+.jmap p{margin:6px 4px 0;font-size:14px;color:var(--sub);font-weight:700;text-align:center;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,132px),1fr));gap:10px}
+.tile{position:relative;border:0;background:var(--card);border-radius:18px;padding:8px 8px 10px;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.tile .im{display:block;aspect-ratio:1;background:var(--sea);border-radius:12px;overflow:hidden}
+.tile .im svg{display:block;width:100%;height:100%}
+.tile .tn{font-size:15px;font-weight:900;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.tile .tn rt{font-size:.6em}
+.tile .tc{font-size:12px;color:var(--sub);line-height:1.2}
+.tile .fs{position:absolute;right:6px;top:4px;color:#ffb400;font-size:20px;text-shadow:0 0 3px #fff}
+.empty{color:#fff;font-size:20px;font-weight:700;text-align:center;padding:40px 20px}
+/* ---- おおきく ---- */
+.bigx{display:none}
+body.big .top,body.big #groups{display:none!important}
+body.big .deck{padding:8px 0 104px;min-height:100dvh}
+body.big .card{flex:0 0 100%;max-width:none;border-radius:0;box-shadow:none;min-height:calc(100dvh - 112px);justify-content:center;padding:16px 18px}
+body.big .card details,body.big .card .kind,body.big .card .stats{display:none}
+body.big .art svg.shape{height:52dvh}
+body.big .name{font-size:clamp(36px,9.5vw,64px);text-align:center}
+body.big .kid{font-size:clamp(24px,6.4vw,36px);text-align:center}
+body.big .row{justify-content:center}
+body.big .nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+body.big .nav button{width:72px;height:72px;font-size:36px}
+body.big .bigx{display:grid;place-items:center;position:fixed;left:10px;top:10px;z-index:6;width:54px;height:54px;border-radius:50%;border:0;background:#14202e;color:#fff;font-size:26px;font-weight:900}
+/* ---- クイズ ---- */
+.quiz{padding:10px max(16px,4vw) 30px}
+.qbox{background:var(--card);border-radius:28px;padding:16px clamp(14px,3vw,24px) 20px;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 0 rgba(0,0,0,.2);position:relative;overflow:hidden}
+.qcats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qcats .chip{min-height:44px}
+.qq{font-size:clamp(26px,7vw,40px);font-weight:900;text-align:center;line-height:1.6;margin:4px 0 0;word-break:keep-all;overflow-wrap:anywhere}
+.qq rt{font-size:.45em}
+.qopts{--g:clamp(8px,2vw,14px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}
+.qopts[data-n="2"]{--qc:2}.qopts[data-n="3"]{--qc:3}.qopts[data-n="4"]{--qc:4}
+@media (max-width:560px){.qopts[data-n="3"],.qopts[data-n="4"]{--qc:2}}
+.qo{flex:0 0 calc((100% - (var(--qc) - 1) * var(--g)) / var(--qc));max-width:280px;border:5px solid transparent;border-radius:22px;background:var(--sea);aspect-ratio:1;padding:0;box-shadow:0 6px 0 rgba(0,0,0,.18);overflow:hidden;display:block}
+.qo svg{display:block;width:100%;height:100%}
+.qo.ok{border-color:var(--go);box-shadow:0 0 0 6px rgba(0,165,159,.35)}
+.qo.ng{opacity:.3;animation:shake .45s}
+.qo:disabled{cursor:default}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.qmsg{font-size:clamp(22px,5.6vw,30px);font-weight:900;text-align:center;min-height:1.6em;margin:0}
+.qmsg.good{color:var(--go)}.qmsg.bad{color:var(--red)}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qstars{font-size:24px;font-weight:900;color:#ffb400;min-height:1.4em}
+.qnext{min-height:60px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:900;font-size:22px;padding:0 28px}
+.qhint{margin:0;color:var(--sub);font-size:14px;text-align:center}
+.qset{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-weight:700;color:var(--sub);font-size:15px}
+.qset .chip{min-height:44px;min-width:52px;justify-content:center;padding:0 12px}
+.burst{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+.burst b{position:absolute;font-size:44px;color:#ffb400;animation:fly .9s ease-out forwards}
+.burst .ring{width:min(46vw,260px);aspect-ratio:1;border-radius:50%;border:clamp(14px,4vw,24px) solid var(--red);opacity:.92;animation:ring .9s ease-out forwards}
+@keyframes ring{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.05);opacity:.95}100%{transform:scale(1);opacity:0}}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
+.nimg{display:block;margin:0 auto;border:2px solid var(--line);background:var(--sea);border-radius:20px;padding:0;width:min(100%,360px);aspect-ratio:1;overflow:hidden}
+.nimg svg{display:block;width:100%;height:100%}
+.nans{text-align:center;min-height:84px}
+.nshow{border:3px solid #e0b800;background:#ffd400;color:#14202e;border-radius:999px;font-weight:900;font-size:22px;padding:10px 28px;min-height:56px}
+.nname{font-size:clamp(26px,7vw,38px);font-weight:900;color:var(--ink);margin:2px 0;line-height:1.5}
+.nans .kid{color:var(--sub);margin:2px 0 0;min-height:0}
+/* ---- おとなへ ---- */
+.adult{background:var(--card);padding:clamp(20px,4vw,48px) max(16px,4vw) 40px;min-height:100%}
+.adult h2{font-size:clamp(28px,5vw,36px);font-weight:900;max-width:820px;margin:0 auto 10px}
+.adult .alead{max-width:820px;margin:0 auto 14px;font-size:15px;line-height:1.7;color:var(--sub)}
+.atoc{max-width:820px;margin:0 auto 18px;display:flex;flex-wrap:wrap;gap:8px}
+.atoc button{border:2px solid var(--blue);background:var(--card);color:var(--blue);border-radius:999px;padding:6px 14px;font-weight:900;font-size:15px}
+.adult .in{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:24px}
+.adult .acat{scroll-margin-top:12px;border-top:3px solid var(--line);padding-top:16px}
+.adult h3{font-size:19px;font-weight:900;margin-bottom:10px}
+.adult h4{font-size:16px;font-weight:900;margin:14px 0 6px}
+.adult h4.done{color:var(--go)}.adult h4.todo{color:var(--red)}
+.adult ul{margin:0;padding-left:1.2em;font-size:15px;line-height:1.7}
+.adult li{margin-bottom:6px;overflow-wrap:anywhere}
+.adult table{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+.adult th,.adult td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:right;white-space:nowrap}
+.adult th:nth-child(-n+2),.adult td:nth-child(-n+2){text-align:left}
+.tscroll{overflow-x:auto}
+.aset{max-width:820px;margin:0 auto 22px;background:var(--chip);border-radius:18px;padding:14px 16px}
+.aset h3{font-size:20px;font-weight:900;margin:0 0 4px}
+.aset .anote{font-size:14px;line-height:1.7;color:var(--sub);margin:4px 0 10px}
+.setopen,.tmins button,.tgo,.tno{border-radius:999px;font-weight:900;font-size:16px;padding:8px 16px;min-height:44px}
+.setopen,.tno{border:2px solid var(--blue);background:var(--card);color:var(--blue)}
+.tgo{border:2px solid var(--go);background:var(--go);color:#fff}
+.tmins,.trow,.grow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tmins button{border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.tmins button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+.tstat{font-weight:900;font-size:16px;margin:8px 0 0}
+.soon{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:40;background:#ffd400;color:#14202e;font-weight:900;font-size:18px;padding:8px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+.lbox{background:var(--card);color:var(--ink);border-radius:28px;padding:28px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.lbox svg{width:min(60vw,240px);height:auto}
+.lbox h2{font-size:clamp(30px,8vw,42px);font-weight:900;margin:10px 0 4px}
+.lbox p{font-size:20px;font-weight:900;color:var(--sub);margin:0 0 18px}
+.lockad{border:0;background:none;color:var(--sub);font-size:14px;text-decoration:underline;padding:10px}
+.lockopt{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.lockopt button{border:2px solid var(--blue);background:var(--card);color:var(--blue);border-radius:999px;font-weight:900;font-size:17px;min-height:48px}
+.gate{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
+.gbox{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:360px;width:100%}
+.gl{font-size:14px;color:var(--sub);margin:0 0 6px}
+.gq{font-size:30px;font-weight:900;margin:0 0 8px}
+#ga{width:100%;font-size:26px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.gerr{color:var(--red);font-weight:900;margin:6px 0 0}
+@media (max-width:640px){
+ header{padding:10px 14px 0}
+ header h1{font-size:28px}
+ header .counts{display:none}
+ .groups{position:relative;z-index:5;margin:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px;justify-content:space-around;overflow:hidden;background:#08254d;box-shadow:0 -4px 14px rgba(0,0,0,.3)}
+ .grp{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:60px;padding:4px 0;border-radius:14px;border-width:2px;font-size:min(13px,3vw);letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden}
+ .grp .gi{width:30px;height:30px;font-size:19px}
+ .grp .gi svg{width:26px;height:26px}
+ .tabs{padding-top:8px}
+ .tab{min-width:64px;min-height:68px;font-size:14px}
+ .bar{padding:6px 12px 8px}
+ .views button{padding:0 10px;font-size:15px;gap:6px}
+ .bigb{padding:0 12px;font-size:15px;gap:6px;flex:none}
+ .card{padding:16px 14px 12px}
+ .listv{padding:8px 10px 22px}
+ .jmap{padding:6px;border-radius:18px}
+}
+@media (max-width:380px){
+ .bar{padding:6px 10px 8px}
+ .views button{padding:0 8px;font-size:14px;gap:4px}
+ .bigb{padding:0 10px;font-size:14px;gap:4px}
+ .views svg,.bigb svg{width:18px;height:18px}
+ .kid{font-size:20px}
+ .st span{font-size:17px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="jm" viewBox="__JMVB__">__JMSYM__</symbol>
+<symbol id="jmm" viewBox="__JMMVB__">__JMMSYM__</symbol>
+</defs></svg>
+<div class="groups" role="group" aria-label="なにを みる？" id="groups"></div>
+<div class="top" id="top">
+<header><h1>ちず ずかん</h1><p class="counts">とどうふけん 47</p></header>
+<div class="tabs" role="tablist" aria-label="しゅるい" id="tabs"></div>
+<div class="bar" id="bar">
+<div class="views" role="group" aria-label="みかた" id="views">
+<button data-view="card" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="14" height="16" rx="3" fill="currentColor"/></svg>カード</button>
+<button data-view="list" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></g></svg>いちらん</button>
+</div>
+<button class="bigb" id="bigb" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>おおきく</button>
+</div>
+</div>
+<div class="app" id="app">
+<main class="deck" id="deck" aria-label="ずかんの カード" hidden></main>
+<nav class="nav" id="nav" aria-label="カードを めくる" hidden>
+<button id="prev" aria-label="まえの カード">‹</button>
+<span class="count" id="count" aria-live="polite"></span>
+<button id="next" aria-label="つぎの カード">›</button>
+<button id="rnd" class="rnd" aria-label="おまかせで 1まい えらぶ">🎲</button>
+</nav>
+<main class="listv" id="listv" aria-label="ずかんの いちらん">
+<div class="jmap" id="jmap"></div>
+<div class="grid" id="grid"></div>
+</main>
+<p class="empty" id="empty" hidden>まだ ないよ。カードの ☆ を おすと、ここに あつまるよ</p>
+<main class="quiz" id="quiz" aria-label="クイズ" hidden></main>
+<section class="adult" id="adult" aria-labelledby="ah" hidden>
+__ADULT__
+</section>
+</div>
+<button class="bigx" id="bigx" aria-label="おおきく みるのを やめる">✕</button>
+<div class="soon" id="soon" hidden aria-live="polite">もうすぐ おしまい</div>
+<div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockh">
+<div class="lbox"><svg viewBox="__JMMVB__" aria-hidden="true"><use href="#jmm"/></svg><h2 id="lockh">きょうは おしまい</h2><p>また あした あそぼうね</p>
+<button class="lockad" id="lockad">おとなの かた</button>
+<div class="lockopt" id="lockopt" hidden><button data-add="5">あと 5ふん</button><button data-add="10">あと 10ぷん</button><button data-add="0">タイマーを とめる</button></div></div>
+</div>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gq">
+<div class="gbox"><p class="gl">おとなの かたへ：たしざんの こたえを いれてください</p><p class="gq" id="gq"></p>
+<input id="ga" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="こたえ">
+<p class="gerr" id="gerr" hidden>ちがいます。もういちど どうぞ</p>
+<div class="grow"><button class="tgo" id="gok">OK</button><button class="tno" id="gno">やめる</button></div></div>
+</div>
+<script>
+{
+const P=__P__;
+const MAP=__MAP__;
+const rb=s=>s.replace(/\{([^|}]+)\|([^}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const plain=s=>s.replace(/\{([^|}]+)\|[^}]+\}/g,'$1');
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('ja-JP');
+const TYPE={'都':['と','とちょう','ところ'],'道':['どう','どうちょう','まち'],'府':['ふ','ふちょう','まち'],'県':['けん','けんちょう','まち']};
+const kname=p=>`{${p.n}|${p.k}}`;
+const kidOf=p=>{const t=TYPE[p.t];return `${t[1]}が ある ${t[2]}は ${p.capk} だよ`};
+const TABS=[
+ {k:'ken',t:'とどうふけん'},
+ {k:'fav',t:'すき'},
+ {k:'quiz',t:'どれ？',ch:'？'},
+ {k:'nani',t:'なあに？',ch:'👀'},
+ {k:'info',t:'おとなへ'}
+];
+const JPICO=`<svg viewBox="__JMMVB__" aria-hidden="true"><use href="#jmm"/></svg>`;
+const GROUPS=[
+ {k:'nihon',t:'にほん',ico:JPICO,tabs:['ken']},
+ {k:'fav',t:'すき',gi:'★',cls:'star',tabs:['fav']},
+ {k:'quiz',t:'クイズ',gi:'？',tabs:['quiz','nani']},
+ {k:'info',t:'おとなへ',gi:'i',cls:'inf',tabs:['info']}
+];
+const GAME=['quiz','nani'];
+const grpOf=k=>GROUPS.find(g=>g.tabs.includes(k))||GROUPS[0];
+const deck=$('deck'),listv=$('listv'),grid=$('grid'),jmapEl=$('jmap'),tabsEl=$('tabs'),countEl=$('count'),groupsEl=$('groups'),emptyEl=$('empty'),quizEl=$('quiz');
+const APP=$('app'),adultEl=$('adult'),nav=$('nav'),prev=$('prev'),next=$('next'),viewsEl=$('views'),bigb=$('bigb'),bigx=$('bigx');
+const setOpen=$('setopen'),setBody=$('setbody'),lockEl=$('lock'),soonEl=$('soon'),gateEl=$('gate');
+
+/* ---- かたちの え ---- */
+const dotsSVG=(ds,r,cls)=>ds.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/>`).join('');
+function shapeSVG(p,v,cls,label){
+  const r=Math.max(v.vb[2],v.vb[3])*0.012;
+  return `<svg class="${cls||'shape'}" viewBox="${v.vb.join(' ')}" preserveAspectRatio="xMidYMid meet"${label?` role="img" aria-label="${label}"`:' aria-hidden="true"'}><path class="f${p.col}" d="${v.d}"/>${dotsSVG(v.dots,r,'f'+p.col)}</svg>`;
+}
+function locSVG(p){
+  const r=MAP.W*0.006;
+  return `<svg viewBox="${MAP.vb}" aria-hidden="true"><use href="#jm"/><g class="shape"><path class="f${p.col}" d="${p.map}" style="stroke-width:1.2px"/>${dotsSVG(p.md,r,'f'+p.col)}</g><circle class="ring" cx="${p.ring[0]}" cy="${p.ring[1]}" r="${p.ring[2]}"/></svg>`;
+}
+function mapQuizSVG(p){
+  const r=MAP.W*0.008;
+  return `<svg viewBox="${MAP.vb}" aria-hidden="true"><use href="#jm"/><g class="shape"><path class="f${p.col}" d="${p.map}" style="stroke-width:1.4px"/>${dotsSVG(p.md,r,'f'+p.col)}</g><circle class="ring" cx="${p.ring[0]}" cy="${p.ring[1]}" r="${p.ring[2]}"/></svg>`;
+}
+
+/* ---- カード ---- */
+const ART=['main','all'];
+function cardHTML(p,vi){
+  const two=!!p.a, v=vi&&two?p.a:p.m, nm=p.n;
+  const art=shapeSVG(p,v,'shape',`${nm}の かたち`);
+  const artEl=two?`<button class="art" data-act="next" aria-label="ちがう ひろさで みる">${art}<span class="hint">タップで かわる ${vi+1}/2</span></button>`:`<div class="art">${art}</div>`;
+  const chips=two?`<div class="row" role="group" aria-label="みる ひろさ">${['おもな ところ','しまも ぜんぶ'].map((t,j)=>`<button class="chip" data-act="v" data-j="${j}" aria-pressed="${j===vi}">${t}</button>`).join('')}</div>`:'';
+  return `<article class="card" data-id="${p.c}">${artEl}
+${chips}
+<div class="head"><div><p class="kind">${rb('{都道府県|とどうふけん}の ばんごう')} ${p.c}</p>
+<h2 class="name">${rb(kname(p))}</h2></div><span class="loc" aria-hidden="true">${locSVG(p)}</span></div>
+<p class="kid">${kidOf(p)}</p>
+<div class="stats"><div class="st"><b>ひろさ</b><span>${p.area}${p.aref?'＊':''} km²</span><small>ぜんこくで ${p.ar}ばんめ</small></div><div class="st"><b>ひとの かず</b><span>${fmt(p.pop)} にん</span><small>ぜんこくで ${p.pr}ばんめ</small></div></div>
+<details><summary>おとなの かたへ（こんきょ）</summary><dl>
+<dt>なまえ</dt><dd>${nm}（${p.k}）。全国地方公共団体コードの都道府県コード ${p.c}（総務省「全国地方公共団体コード」）</dd>
+<dt>${p.t==='都'?'都庁':p.t==='道'?'道庁':p.t==='府'?'府庁':'県庁'}の所在地</dt><dd>${p.capnote}</dd>
+<dt>面積</dt><dd>${p.area} km²${p.aref?'（＊は参考値）':''}。国土地理院「令和8年全国都道府県市区町村別面積調（10月1日時点）」（令和8年12月18日公表）。面積の大きい順で全国 ${p.ar} 番目（同・参考資料「都道府県別面積の順位」）${p.aref?'。＊は、境界未定地域を含むため「参考値（便宜上の概算数値）」とされているもの':''}${p.anote?'。'+p.anote:''}</dd>
+<dt>人口</dt><dd>${fmt(p.pop)} 人（2025年10月1日現在）。総務省統計局「令和7年国勢調査 人口等基本集計」第1-1表（2026年9月29日公開）。人口の多い順で全国 ${p.pr} 番目（作成者が同じ表の47都道府県の値を並べたもの）${p.pnote?'。'+p.pnote:''}</dd>
+<dt>かたち</dt><dd>「国土数値情報（行政区域データ）」2026年（令和8年）1月1日時点（国土交通省）を加工して作成（都道府県ごとにまとめ、線を簡略化した）。${two?'「おもな ところ」は、いちばん大きな島と、その近くの島だけを大きく描いたもの。「しまも ぜんぶ」は、この都道府県のすべての島を入れたもの。':''}小さくて形が見えない島は丸い点で示した。左下の小さな地図は、日本のどこにあるかを示す</dd>
+</dl></details></article>`;
+}
+function tileSVG(p){return shapeSVG(p,p.ti,'shape')}
+
+/* ---- 日本地図（いちらんの上） ---- */
+function jmapHTML(){
+  const r=MAP.W*0.0055;
+  const pf=P.map(p=>`<g class="pf" data-c="${p.c}" role="button" tabindex="0" aria-label="${p.n}"><path class="f${p.col}" d="${p.map}"/>${p.md.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" class="f${p.col}"/>`).join('')}</g>`).join('');
+  const fr=MAP.frames.map(f=>`<rect class="frm" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8"/><text x="${f.tx}" y="${f.ty}" text-anchor="${f.ta}">${f.label}</text>`).join('');
+  return `<svg viewBox="${MAP.vb}" role="group" aria-label="にほんの ちず"><rect x="0" y="0" width="${MAP.W}" height="${MAP.H}" rx="14" fill="var(--sea)"/>${fr}<g class="shape">${pf}</g></svg><p>ちずの とどうふけんを タップすると、カードが ひらくよ</p>`;
+}
+
+/* ---- すき（この ブラウザだけ） ---- */
+const FKEY='chizu-zukan-fav-v1';
+let favs=[];
+try{const f=JSON.parse(localStorage.getItem(FKEY)||'[]');if(Array.isArray(f))favs=f.filter(x=>typeof x==='string'&&P.some(p=>'ken:'+p.c===x))}catch(e){}
+const saveFav=()=>{try{localStorage.setItem(FKEY,JSON.stringify(favs))}catch(e){}};
+const isFav=k=>favs.includes(k);
+
+/* ---- おとなの かくにん（たしざん） ---- */
+let gateOk=null;
+function gate(ok){const a=4+Math.floor(Math.random()*6),b=4+Math.floor(Math.random()*6);gateEl.dataset.ans=String(a+b);$('gq').textContent=`${a} ＋ ${b} ＝`;$('ga').value='';$('gerr').hidden=true;gateOk=ok;gateEl.hidden=false;setTimeout(()=>$('ga').focus(),50)}
+function gateTry(){const v=$('ga').value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();if(v===gateEl.dataset.ans){gateEl.hidden=true;const f=gateOk;gateOk=null;f&&f()}else{$('gerr').hidden=false;$('ga').value='';$('ga').focus()}}
+$('gok').addEventListener('click',gateTry);
+$('ga').addEventListener('keydown',e=>{if(e.key==='Enter')gateTry()});
+$('gno').addEventListener('click',()=>{gateEl.hidden=true;gateOk=null});
+/* ---- おしまいタイマー ---- */
+const TKEY='chizu-zukan-timer',TMINS=[5,10,15,20,30];
+let T={end:0,min:10};
+try{const o=JSON.parse(localStorage.getItem(TKEY)||'{}');if(o&&typeof o.end==='number')T.end=o.end;if(o&&TMINS.includes(o.min))T.min=o.min}catch(e){}
+const saveT=()=>{try{localStorage.setItem(TKEY,JSON.stringify({end:T.end,min:T.min}))}catch(e){}};
+const sameDay=(a,b)=>{const x=new Date(a),y=new Date(b);return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate()};
+const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+function tick(){
+  const now=Date.now();
+  if(T.end&&now>=T.end&&!sameDay(now,T.end)){T.end=0;saveT()}
+  const left=T.end?T.end-now:0,locked=!!T.end&&left<=0;
+  lockEl.hidden=!locked;document.body.classList.toggle('locked',locked);
+  if(!locked)$('lockopt').hidden=true;
+  soonEl.hidden=!(T.end&&left>0&&left<=60000);
+  $('tstat').textContent=locked?'いまは「きょうは おしまい」の がめんです':T.end?`のこり ${Math.ceil(left/60000)}ふん（${hm(T.end)} まで）`:'タイマーは とまって います';
+  $('tmins').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min===T.min?'true':'false'));
+}
+setOpen.addEventListener('click',()=>gate(()=>{setBody.hidden=false;setOpen.hidden=true;tick()}));
+$('setclose').addEventListener('click',()=>{setBody.hidden=true;setOpen.hidden=false});
+$('tmins').addEventListener('click',e=>{const b=e.target.closest('button[data-min]');if(!b)return;T.min=+b.dataset.min;saveT();tick()});
+$('tstart').addEventListener('click',()=>{T.end=Date.now()+T.min*60000;saveT();tick()});
+$('tstop').addEventListener('click',()=>{T.end=0;saveT();tick()});
+$('lockad').addEventListener('click',()=>gate(()=>{$('lockopt').hidden=false}));
+$('lockopt').addEventListener('click',e=>{const b=e.target.closest('button[data-add]');if(!b)return;const n=+b.dataset.add;T.end=n?Date.now()+n*60000:0;saveT();tick()});
+setInterval(tick,1000);document.addEventListener('visibilitychange',tick);addEventListener('storage',e=>{if(e.key===TKEY){try{const o=JSON.parse(e.newValue||'{}');T.end=+o.end||0}catch(_){}tick()}});
+tick();
+adultEl.querySelector('.atoc').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const t=document.getElementById(b.dataset.a);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* ---- ようす ---- */
+const state={tab:'ken',i:0,view:'list',v:{},last:{},big:false};
+let cards=[];
+const listFor=t=>t==='fav'?favs.map(k=>P.find(p=>'ken:'+p.c===k)).filter(Boolean):P;
+const list=()=>listFor(state.tab);
+
+function renderNav(){
+  const g=grpOf(state.tab);
+  groupsEl.innerHTML=GROUPS.map(x=>`<button class="grp" data-g="${x.k}" aria-pressed="${x.k===g.k}"><span class="gi${x.cls?' '+x.cls:''}" aria-hidden="true">${x.ico||x.gi}</span>${x.t}${x.k==='fav'&&favs.length?` ${favs.length}`:''}</button>`).join('');
+  tabsEl.innerHTML=g.tabs.length>1?g.tabs.map(k=>{const t=TABS.find(x=>x.k===k);return `<button class="tab" role="tab" data-k="${k}" aria-selected="${k===state.tab}"><span class="ico" aria-hidden="true">${t.ch||''}</span>${t.t}</button>`}).join(''):'';
+}
+function decorate(card){
+  if(card.querySelector(':scope>.fav'))return;
+  const k='ken:'+card.dataset.id;
+  const b=document.createElement('button');b.className='fav';b.dataset.fav=k;
+  setFavBtn(b,isFav(k));card.prepend(b);
+}
+function setFavBtn(b,on){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'★':'☆';b.setAttribute('aria-label',on?'すきから はずす':'すきに いれる')}
+function renderDeck(){
+  deck.innerHTML=list().map(p=>cardHTML(p,state.v[p.c]||0)).join('');
+  seen.disconnect();
+  cards=[...deck.querySelectorAll('.card')];
+  cards.forEach(c=>{decorate(c);seen.observe(c)});
+}
+function tileHTML(p,i){
+  const star=isFav('ken:'+p.c)?'<span class="fs" aria-hidden="true">★</span>':'';
+  return `<button class="tile" data-i="${i}" aria-label="${p.n}">${star}<span class="im">${tileSVG(p)}</span><span class="tn">${rb(kname(p))}</span></button>`;
+}
+let mapDone=false;
+function renderList(){
+  const isKen=state.tab==='ken';
+  jmapEl.hidden=!isKen;
+  if(isKen&&!mapDone){jmapEl.innerHTML=jmapHTML();mapDone=true}
+  grid.innerHTML=list().map(tileHTML).join('');
+}
+function render(){
+  renderNav();
+  const quiz=GAME.includes(state.tab),info=state.tab==='info',other=quiz||info;
+  viewsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view?'true':'false'));
+  const isList=state.view==='list',n=other?0:list().length,none=!other&&n===0;
+  $('bar').hidden=other;
+  quizEl.hidden=!quiz;emptyEl.hidden=!none;adultEl.hidden=!info;
+  deck.hidden=other||isList||none;nav.hidden=other||isList||none;listv.hidden=other||!isList||none;
+  if(!info){setBody.hidden=true;setOpen.hidden=false}
+  if(info){setBig(false);return}
+  if(quiz){setBig(false);(state.tab==='nani'?renderNani:renderQuiz)();return}
+  if(isList)renderList();else renderDeck();
+  upd();
+}
+function upd(){
+  countEl.textContent=cards.length?`${state.i+1} / ${cards.length}`:'';
+  prev.disabled=state.i<=0;next.disabled=state.i>=cards.length-1;
+}
+function go(i,smooth=true){
+  i=Math.max(0,Math.min(cards.length-1,i));
+  const c=cards[i];if(!c)return;
+  deck.scrollTo({left:c.offsetLeft-(deck.clientWidth-c.offsetWidth)/2,behavior:smooth?'smooth':'auto'});
+  state.i=i;upd();
+}
+/* ---- スマホの「もどる」 ---- */
+const HS={on:false};
+const hashFor=()=>'#t='+state.tab+(state.view==='card'?'&v=card':'')+(state.big?'&b=1':'');
+const hstate=()=>({cz:1,t:state.tab,v:state.view,b:state.big?1:0,i:state.i});
+function saveH(){if(!HS.on)return;try{history.replaceState(hstate(),'',hashFor())}catch(e){}}
+function pushH(){if(!HS.on)return;try{const h=history.state;if(h&&h.cz&&h.t===state.tab&&h.v===state.view&&!!h.b===state.big)return;history.pushState(hstate(),'',hashFor())}catch(e){}}
+function parseHash(){try{const q=new URLSearchParams(location.hash.slice(1)),t=q.get('t');if(!t||!TABS.some(x=>x.k===t))return null;return {cz:1,t,v:q.get('v')==='card'?'card':'list',b:q.get('b')==='1'?1:0,i:0}}catch(e){return null}}
+function applyH(h){
+  HS.on=false;
+  try{
+    if(h.t!==state.tab){state.view=h.v==='card'?'card':'list';setTab(h.t,h.i||0)}
+    else if(h.v!==state.view)setView(h.v,h.i||0);
+    else if(state.view==='card'&&!h.b===!state.big)go(h.i||0,false);
+    if(!!h.b!==state.big)setBig(!!h.b);
+  }finally{HS.on=true}
+}
+addEventListener('popstate',e=>{const h=e.state&&e.state.cz?e.state:parseHash();if(h)applyH(h)});
+function setTab(k,i=0){
+  if(!TABS.some(t=>t.k===k))k='ken';
+  saveH();
+  state.tab=k;state.i=0;state.last[grpOf(k).k]=k;render();
+  APP.scrollTo({top:0,behavior:'auto'});
+  if(state.view==='card'&&!GAME.includes(k)&&k!=='info')requestAnimationFrame(()=>go(i,false));
+  pushH();
+}
+function setView(view,i){
+  saveH();
+  state.view=view==='card'?'card':'list';
+  if(state.view==='list')setBig(false);
+  render();
+  if(state.view==='card'){const j=Number.isInteger(i)?i:state.i;state.i=Math.max(0,Math.min(cards.length-1,j));APP.scrollTo({top:0,behavior:'auto'});requestAnimationFrame(()=>go(state.i,false))}
+  pushH();
+}
+function setBig(on){
+  if(on===state.big)return;
+  if(!on&&HS.on){const h=history.state;if(h&&h.cz&&h.b){try{history.back();return}catch(e){}}}
+  if(on)saveH();
+  state.big=on;document.body.classList.toggle('big',on);bigb.setAttribute('aria-pressed',on?'true':'false');
+  try{if(on&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
+  if(on&&state.view!=='card'){state.view='card';render()}
+  const i=state.i;requestAnimationFrame(()=>{APP.scrollTo({top:0});go(i,false)});
+  if(on)pushH();
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&state.big)setBig(false)});
+function swapArt(card,j){
+  const p=P.find(x=>x.c===card.dataset.id);if(!p||!p.a)return;
+  j=(j+2)%2;state.v[p.c]=j;
+  const n=document.createElement('div');n.innerHTML=cardHTML(p,j);
+  const fresh=n.firstElementChild;fresh.querySelector('details').open=card.querySelector('details').open;
+  seen.unobserve(card);card.replaceWith(fresh);cards[cards.indexOf(card)]=fresh;decorate(fresh);seen.observe(fresh);
+  return fresh;
+}
+deck.addEventListener('click',e=>{
+  const fb=e.target.closest('.fav');
+  if(fb){const k=fb.dataset.fav,on=!isFav(k);favs=on?[...favs,k]:favs.filter(x=>x!==k);saveFav();setFavBtn(fb,on);fb.classList.remove('pop');void fb.offsetWidth;fb.classList.add('pop');renderNav();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const card=b.closest('.card'),act=b.dataset.act;
+  if(act==='v'){const f=swapArt(card,+b.dataset.j);f&&f.querySelector(`.chip[data-j="${b.dataset.j}"]`).focus()}
+  else if(act==='next'){const f=swapArt(card,(state.v[card.dataset.id]||0)+1);f&&f.querySelector('.art').focus()}
+});
+grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)setView('card',+t.dataset.i)});
+function openPref(c){const i=P.findIndex(p=>p.c===c);if(i<0)return;if(state.tab!=='ken'){state.tab='ken';state.last.nihon='ken'}setView('card',i)}
+jmapEl.addEventListener('click',e=>{const g=e.target.closest('.pf');if(!g)return;g.classList.add('tap');setTimeout(()=>{g.classList.remove('tap');openPref(g.dataset.c)},140)});
+jmapEl.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.pf');if(!g)return;e.preventDefault();openPref(g.dataset.c)});
+viewsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.view!==state.view)setView(b.dataset.view)});
+groupsEl.addEventListener('click',e=>{const b=e.target.closest('.grp');if(!b)return;const g=GROUPS.find(x=>x.k===b.dataset.g);const k=state.last[g.k]||g.tabs[0];if(k!==state.tab)setTab(k);else if(GAME.includes(k))render()});
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&b.dataset.k!==state.tab)setTab(b.dataset.k)});
+tabsEl.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  e.preventDefault();e.stopPropagation();
+  const ks=grpOf(state.tab).tabs,n=ks[(ks.indexOf(state.tab)+(e.key==='ArrowRight'?1:ks.length-1))%ks.length];
+  setTab(n);tabsEl.querySelector(`[data-k="${n}"]`).focus();
+});
+bigb.addEventListener('click',()=>setBig(!state.big));
+bigx.addEventListener('click',()=>setBig(false));
+prev.addEventListener('click',()=>go(state.i-1));
+next.addEventListener('click',()=>go(state.i+1));
+$('rnd').addEventListener('click',()=>{if(cards.length<2)return;let j=state.i;while(j===state.i)j=Math.floor(Math.random()*cards.length);go(j,Math.abs(j-state.i)<6)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state.big){setBig(false);return}if(document.body.classList.contains('locked')||state.view!=='card'||GAME.includes(state.tab)||state.tab==='info'||(e.target.closest&&e.target.closest('#tabs,#groups,input')))return;if(e.key==='ArrowRight')go(state.i+1);if(e.key==='ArrowLeft')go(state.i-1)});
+const seen=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){const i=cards.indexOf(e.target);if(i>=0){state.i=i;upd()}}})},{root:deck,threshold:[.6]});
+
+/* ---- クイズ「〇〇は どれ？」 ---- */
+const QCATS=[{k:'shape',t:'かたち'},{k:'map',t:'ちず'}];
+const qPic=(cat,p)=>cat==='map'?mapQuizSVG(p):tileSVG(p);
+const Q={cat:'shape',n:3,cur:null,opts:[],done:false,stars:0,recent:[],timer:0};
+const QKEY='chizu-zukan-quiz-v1';
+try{const o=JSON.parse(localStorage.getItem(QKEY)||'{}');if(o&&QCATS.some(c=>c.k===o.cat))Q.cat=o.cat;if(o&&[2,3,4].includes(o.n))Q.n=o.n}catch(e){}
+const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify({cat:Q.cat,n:Q.n}))}catch(e){}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function newQ(){
+  let cand=P.filter(x=>!Q.recent.includes(x.c));if(cand.length<Q.n)cand=P;
+  const ans=pick(cand);Q.recent=[ans.c,...Q.recent].slice(0,12);
+  const others=P.filter(x=>x.c!==ans.c);
+  const opts=[ans];while(opts.length<Q.n)opts.push(others.splice(Math.floor(Math.random()*others.length),1)[0]);
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  Q.cur=ans;Q.opts=opts;Q.done=false;
+}
+const starsTxt=n=>n?'⭐'.repeat(Math.min(n,10))+(n>10?` ×${n}`:''):'';
+function renderQuiz(fresh=true){
+  clearTimeout(Q.timer);
+  if(fresh||!Q.cur)newQ();
+  quizEl.innerHTML=`<div class="qbox">
+<div class="qcats" role="group" aria-label="クイズの しゅるい">${QCATS.map(c=>`<button class="chip" data-qc="${c.k}" aria-pressed="${c.k===Q.cat}">${c.t}</button>`).join('')}</div>
+<div class="qset" role="group" aria-label="えの かず">えの かず ${[2,3,4].map(n=>`<button class="chip" data-qnn="${n}" aria-pressed="${n===Q.n}">${n}</button>`).join('')}</div>
+<p class="qq">${rb(kname(Q.cur))} は どれ？</p>
+<div class="qopts" data-n="${Q.opts.length}">${Q.opts.map((o,i)=>`<button class="qo" data-qi="${i}" aria-label="${i+1}ばんめ">${qPic(Q.cat,o)}</button>`).join('')}</div>
+<p class="qmsg" id="qmsg" aria-live="polite"></p>
+<div class="qfoot"><span class="qstars" aria-label="せいかい ${Q.stars}">${starsTxt(Q.stars)}</span><button class="qnext" data-qn="1">つぎ ›</button></div>
+<p class="qhint">おとなの かたへ：もんだいを よんで あげてください。「かたち」は とどうふけんの かたち、「ちず」は にほんの どこに あるかで えらびます</p>
+</div>`;
+}
+/* ---- クイズ「これ なあに？」 ---- */
+const N={cat:'shape',cur:null,shown:false,recent:[]};
+const NKEY='chizu-zukan-nani-v1';
+try{const o=JSON.parse(localStorage.getItem(NKEY)||'{}');if(o&&QCATS.some(c=>c.k===o.cat))N.cat=o.cat}catch(e){}
+const saveN=()=>{try{localStorage.setItem(NKEY,JSON.stringify({cat:N.cat}))}catch(e){}};
+function renderNani(fresh=true){
+  if(fresh||!N.cur){let cand=P.filter(x=>!N.recent.includes(x.c));if(!cand.length)cand=P;N.cur=pick(cand);N.recent=[N.cur.c,...N.recent].slice(0,15);N.shown=false}
+  const o=N.cur;
+  quizEl.innerHTML=`<div class="qbox">
+<div class="qcats" role="group" aria-label="しゅるい">${QCATS.map(c=>`<button class="chip" data-nc="${c.k}" aria-pressed="${c.k===N.cat}">${c.t}</button>`).join('')}</div>
+<p class="qq">これ なあに？</p>
+<button class="nimg" data-ns="1" aria-label="こたえを みる">${qPic(N.cat,o)}</button>
+<div class="nans" aria-live="polite">${N.shown?`<p class="nname">${rb(kname(o))}</p><p class="kid">${kidOf(o)}</p>`:`<button class="nshow" data-ns="1">こたえを みる</button>`}</div>
+<div class="qfoot"><span></span><button class="qnext" data-nn="1">つぎ ›</button></div>
+<p class="qhint">おとなの かたへ：えを みせて「これ なあに？」と きいて あげてください。えか「こたえを みる」を おすと なまえが でます</p>
+</div>`;
+}
+quizEl.addEventListener('click',e=>{
+  if(state.tab==='nani'){
+    const c=e.target.closest('[data-nc]');if(c){N.cat=c.dataset.nc;saveN();renderNani(false);return}
+    if(e.target.closest('[data-nn]')){renderNani();return}
+    if(e.target.closest('[data-ns]')&&!N.shown){N.shown=true;renderNani(false)}
+    return;
+  }
+  const c=e.target.closest('[data-qc]');if(c){Q.cat=c.dataset.qc;saveQ();renderQuiz(false);return}
+  const nn=e.target.closest('[data-qnn]');if(nn){Q.n=+nn.dataset.qnn;saveQ();renderQuiz();return}
+  if(e.target.closest('[data-qn]')){renderQuiz();return}
+  const b=e.target.closest('.qo');if(!b||Q.done||b.disabled)return;
+  const o=Q.opts[+b.dataset.qi],msg=$('qmsg');
+  if(o.c===Q.cur.c){
+    Q.done=true;Q.stars++;b.classList.add('ok');msg.className='qmsg good';msg.textContent='せいかい！';
+    quizEl.querySelectorAll('.qo').forEach(x=>{if(x!==b)x.disabled=true});
+    const box=quizEl.querySelector('.qbox'),bu=document.createElement('div');bu.className='burst';
+    bu.innerHTML='<span class="ring"></span>'+Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return `<b style="--x:${Math.round(Math.cos(a)*170)}px;--y:${Math.round(Math.sin(a)*150)}px">★</b>`}).join('');
+    box.appendChild(bu);
+    quizEl.querySelector('.qstars').textContent=starsTxt(Q.stars);
+    Q.timer=setTimeout(()=>{if(state.tab==='quiz')renderQuiz()},2200);
+  }else{
+    b.classList.add('ng');b.disabled=true;msg.className='qmsg bad';msg.innerHTML=`ちがうよ。これは ${rb(kname(o))}。もう いちど！`;
+  }
+});
+
+const hot=window.claude&&window.claude.hot;
+function start(d){
+  d=d||{};
+  if(d.v&&typeof d.v==='object')state.v=d.v;
+  if(d.view==='card'||d.view==='list')state.view=d.view;
+  const h=d.tab?null:parseHash();
+  if(h)state.view=h.v;
+  setTab(h?h.t:(d.tab||'ken'),Number.isInteger(d.i)?d.i:0);
+  try{history.replaceState(hstate(),'')}catch(e){}
+  HS.on=true;
+}
+try{
+  if(location.protocol==='https:'&&/\.github\.io$/.test(location.hostname)&&'serviceWorker' in navigator){
+    const l=document.createElement('link');l.rel='manifest';l.href='img/app.webmanifest';document.head.appendChild(l);
+    const reg=()=>navigator.serviceWorker.register('sw.js').catch(()=>{});
+    if(document.readyState==='complete')reg();else addEventListener('load',reg);
+  }
+}catch(e){}
+if(hot&&hot.snapshot)hot.snapshot(()=>({tab:state.tab,i:state.i,view:state.view,v:state.v}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
