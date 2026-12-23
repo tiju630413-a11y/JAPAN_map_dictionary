@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ちず ずかん</title>
+<meta name="claude:search" content="日本の47都道府県を、地図とカードで見る子ども向けの図鑑。地図の都道府県をタップするとカードが開き、形・県庁のある市・面積・人口を見られる。形あてクイズと、出典をまとめた大人向けの説明がある。都道府県図鑑、日本地図パズルのような絵本アプリ。">
 <meta name="theme-color" content="#0b4ea2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -28,7 +29,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 rt{font-size:.45em;font-weight:700;letter-spacing:0}
 /* ---- 上（タイトル・タブ・みかた） ---- */
-.top{flex:none;z-index:4;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.top{flex:none;z-index:4;background:var(--bg);box-shadow:0 4px 10px rgba(0,0,0,.18);padding-top:env(safe-area-inset-top)}
 header{padding:18px max(16px,4vw) 4px;color:#fff;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 header h1{font-size:clamp(32px,7vw,48px);font-weight:900}
 header p{margin:0;opacity:.85;font-size:14px}
