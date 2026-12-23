@@ -7,15 +7,19 @@ python3 tools/xlsx_dump.py out/raw
 mkdir -p work/n03 out/map
 unzip -l work/N03-20260101_GML.zip > out/map/n03_ziplist.txt
 unzip -q -o work/N03-20260101_GML.zip -d work/n03
-# 2026年版のzipには都道府県単位のファイル（*_prefecture.shp）が入っているので、それを使う
-SHP=$(find work/n03 -name '*_prefecture.shp' | head -1)
-[ -n "$SHP" ] || SHP=$(find work/n03 -name '*.shp' | head -1)
+# 市区町村単位のファイル（zip の中でいちばん新しい）を都道府県コードでまとめる。
+# 同じ zip にある都道府県単位のファイルは、比べるために情報だけ残す。
+SHP=$(find work/n03 -name '*.shp' ! -name '*_prefecture.shp' | head -1)
+PSHP=$(find work/n03 -name '*_prefecture.shp' | head -1)
 echo "SHP=$SHP"
 find work/n03 -name 'KS-META*.xml' -exec cp {} out/map/ \;
 find work/n03 -name '*.cpg' -exec cat {} \; > out/map/n03_cpg.txt || true
 
 MS="mapshaper-xl 14gb"
 $MS -i "$SHP" -info 2> out/map/n03_info.txt || true
+[ -n "$PSHP" ] && { $MS -i "$PSHP" -info 2> out/map/n03_prefecture_info.txt || true; }
+# 市区町村コードの一覧（北方領土の村・竹島のある隠岐の島町・所属未定地などの確認用）
+$MS -i "$SHP" -uniq 'N03_007 + "|" + N03_004 + "|" + N03_005' -filter-fields N03_001,N03_003,N03_004,N03_005,N03_007 -o format=csv out/map/n03_codes.csv || true
 # 全国地方公共団体コードがない区域（所属未定地など）の一覧
 $MS -i "$SHP" -filter '!N03_007' -o format=csv out/map/n03_nocode.csv || true
 

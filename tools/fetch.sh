@@ -35,6 +35,9 @@ get "https://www.gsi.go.jp/KOKUJYOHO/MENCHO/backnumber/R8_10_sanko.pdf" out/raw/
 get "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040506423&fileKind=0" out/raw/kokusei2025_1-1.xlsx
 get "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040506434&fileKind=0" out/raw/kokusei2025_3-2.xlsx
 
+# 総務省統計局 小売物価統計調査 調査市町村（「都道府県庁所在市」の列がある）
+get "https://www.stat.go.jp/data/kouri/doukou/pdf/shityou-k2025.pdf" out/raw/shityou-k2025.pdf
+
 # 総務省 全国地方公共団体コード（都道府県名・市区町村名の読みがな）
 get "https://www.soumu.go.jp/main_content/000925835.xlsx" out/raw/soumu_code_000925835.xlsx
 
