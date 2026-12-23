@@ -9,7 +9,9 @@ printf 'file\turl\tfetched_utc\tbytes\tsha256\tlast_modified\tcontent_dispositio
 get () { # get <url> <path>
   local url="$1" path="$2" hdr
   hdr=$(mktemp)
-  curl -fSL --retry 4 --retry-delay 5 -A "$UA" -D "$hdr" -o "$path" "$url"
+  local env=()
+  case "$url" in https://www.gsi.go.jp/*) env=(env OPENSSL_CONF="$PWD/tools/openssl-legacy.cnf");; esac
+  "${env[@]}" curl -fSL --retry 4 --retry-delay 5 -A "$UA" -D "$hdr" -o "$path" "$url"
   local lm cd
   lm=$(grep -i '^last-modified:' "$hdr" | tail -1 | cut -d' ' -f2- | tr -d '\r' || true)
   cd=$(grep -i '^content-disposition:' "$hdr" | tail -1 | cut -d' ' -f2- | tr -d '\r' || true)
