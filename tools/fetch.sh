@@ -85,9 +85,17 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
 done
 # 農林水産省「うちの郷土料理」都道府県ごとのページ（料理名と読みの確認用）
 get "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/area/index.html" out/raw/kyodo/area_index.html
-AREAS="hokkaido aomori iwate miyagi akita yamagata fukushima ibaraki tochigi gunma saitama chiba tokyo kanagawa niigata toyama ishikawa fukui yamanashi nagano gifu shizuoka aichi mie shiga kyoto osaka hyogo nara wakayama tottori shimane okayama hiroshima yamaguchi tokushima kagawa ehime kochi fukuoka saga nagasaki kumamoto oita miyazaki kagoshima okinawa"
+AREAS="hokkaido aomori iwate miyagi akita yamagata fukushima ibaraki tochigi gunma saitama chiba tokyo kanagawa niigata toyama ishikawa fukui yamanasi nagano gifu shizuoka aichi mie shiga kyoto osaka hyogo nara wakayama tottori shimane okayama hiroshima yamaguchi tokushima kagawa ehime kochi fukuoka saga nagasaki kumamoto oita miyazaki kagoshima okinawa"
 for a in $AREAS; do
   get "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/area/${a}.html" "out/raw/kyodo/area_${a}.html" || echo "MISS area ${a}" | tee -a out/raw/kyodo/MISSING.txt
+  sleep 1
+done
+
+# 「うちの郷土料理」の料理のページ（郷土料理百選の料理の読みがなの確認用）
+DISHES="jingisukan_hokkaido ishikarinabe_hokkaido sakenochanchanyaki_hokkaido ichigoni_aomori senbei_jiru_aomori 28_1_iwate zunda_mochi_miyagi harako_meshi_miyagi 29_6_akita imoni_yamagata dongarajiru_yamagata 30_2_fukushima 30_3_fukushima soboronatto_ibaraki 31_1_tochigi 32_1_gunma 33_4_saitama futomaki_zushi_chiba seguro_iwashi_no_gomazuke_chiba 34_1_tokyo 35_4_kanagawa 35_12_kanagawa noppe_niigata sasa_zushi_niigata 37_20_toyama 37_4_toyama kaburazushi_ishikawa jibuni_ishikawa oroshi_soba_fukui heshiko_fukui houtou_yama_nashi yoshida_no_udon_yama_nashi oyaki_nagano 38_17_gifu 38_10_gifu 36_28_shizuoka misonikomiudon_aichi iseudon_mie tekone_zushi_mie funa_zushi_shiga kamonasunodengaku_kyoto 39_14_osaka 39_7_osaka 40_3_hyogo 40_1_hyogo kakinoha_zushi_nara mehari_zushi_wakayama izumosoba_shimane shijimijiru_shimane 41_1_okayama 42_4_hiroshima 42_30_hiroshima 43_5_yamaguchi 43_16_yamaguchi 44_1_tokushima anmochi_zouni_kagawa taimeshi_ehime jakoten_ehime katuonotataki_kochi sawachiryori_kochi wakadori_no_mizutaki_fukuoka gameni_gukuoka 45_6_saga 46_1_nagasaki basashi_kumamoto gomadashi_oita dangojiru_oita hiyajiru_miyazaki keihan_kagoshima tsukeage_kagoshima kibinagonosashimi_kagoshima 47_20_okinawa 47_11_okinawa 47_12_okinawa"
+mkdir -p out/raw/kyodo/menu
+for m in $DISHES; do
+  get "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/${m}.html" "out/raw/kyodo/menu/${m}.html" || echo "MISS menu ${m}" | tee -a out/raw/kyodo/MISSING.txt
   sleep 1
 done
 
